@@ -3,6 +3,15 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor: os dados ficam no próprio aparelho.
 
+## Telas do app
+
+| ![Boas-vindas](screenshots/01-boas-vindas.png)<br>**Boas-vindas** | ![Criar conta](screenshots/02-criar-conta.png)<br>**Criar conta** |
+|---|---|
+| ![Login](screenshots/03-login.png)<br>**Login (com Google)** | ![Início](screenshots/04-home.png)<br>**Início** |
+| ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
+| ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
+| ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
 ## O que tem
 Agenda em linha do tempo, clientes (foto, VIP, anamnese em PDF), serviços e campanhas (com arte para Stories), financeiro (caixa, a receber, despesas parceladas),
 estoque com dose por atendimento, equipe e comissões, relatórios com período e CSV, lembrete e comprovante por WhatsApp, tema claro/escuro, bloqueio por PIN ou padrão e backup em arquivo.
