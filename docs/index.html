@@ -102,6 +102,10 @@ textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--
 main h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:700}
 .cd{box-shadow:0 1px 2px rgba(15,18,22,.05),0 10px 30px rgba(15,18,22,.05)}
 .fab{width:56px;height:56px;padding:0;border-radius:50%;font-size:32px;font-weight:400;line-height:1;display:grid;place-items:center}
+.sdot{width:10px;height:10px;border-radius:50%;background:var(--mu);display:inline-block;flex:none;align-self:center;cursor:pointer}
+.sdot.on{background:#22c55e}
+.sdot.pend{background:#f5b301}
+.sdot.err{background:#ef4444}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -120,7 +124,303 @@ cfg:dcfg()}}
 function blank(){const s=seed();s.cl=[];s.ap=[];s.base=0;s.cnt=0;s.theme='auto';s.logo=null;s.team=[];s.cp=[];s.nav=DN();s.nt=DNT();s.pr=[];s.sm=[];s.eq=[];s.pg=[];s.dp=[];s.bl=[];s.svc=[];s.hr={open:'08:00',close:'19:00',days:[1,2,3,4,5,6]};s.wa={url:'',key:''};s.user={n:'',e:'',w:''};s.name='';s.cfg=dcfg();Object.assign(s.cfg,{ph:'',ad:'',ci:'',uf:''});return s}
 function dcfg(){return{ph:'(94) 99122-0065',ad:'Rua Exemplo, 123 - Centro',ci:'Tucuruí',uf:'PA',st:'Aberta',tm:40,tp:[1,1,1],av:[1,1,1],msg:'Obrigado pela preferência! Até a próxima.',pg:[1,1,1,1,0],pix:'',pixn:'',cn:0}}
 let S;try{S=JSON.parse(localStorage.getItem('zv3'))}catch(e){}if(!S)S=blank();S.theme=S.theme||'auto';S.pg=S.pg||[];S.dp=S.dp||[];S.bl=S.bl||[];S.hr=S.hr||{open:'08:00',close:'19:00',days:[1,2,3,4,5,6]};if(S.svc){Object.keys(SV).forEach(x=>delete SV[x]);S.svc.forEach(x=>SV[x[0]]=x[1])}S.wa=S.wa||{url:'',key:''};S.chat=null;S.day=ds(new Date());S.cx=0;S.rg=null;S.tab='ag';NM();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-const sv=()=>{try{localStorage.setItem('zv3',JSON.stringify(S))}catch(e){}if((window.Android&&Android.schedule)||LNP()){clearTimeout(window.__sl);window.__sl=setTimeout(sal,400)}};
+const sv=()=>{try{localStorage.setItem('zv3',JSON.stringify(S))}catch(e){}if((window.Android&&Android.schedule)||LNP()){clearTimeout(window.__sl);window.__sl=setTimeout(sal,400)}syncPushSoon()};
+/* ===== sincronização na nuvem (Firebase) — dados do estúdio iguais em todos os aparelhos =====
+   Modelo: primeiro login com Google vira dono; os demais pedem acesso e o dono aprova.
+   O estado é sincronizado por seção (coleção "estado") e as fotos em docs próprios
+   (coleção "fotos"), porque fotos em data URL estourariam o limite de 1 MiB de um único doc.
+   Sem conexão ou sem login Google, o app continua 100% local (localStorage 'zv3'). */
+const DEFAULT_FIREBASE_CONFIG={apiKey:'AIzaSyA0qAg-lZXmdLIS2SaCZjT3ETNRE_LOoKI',authDomain:'meu-estudio-dd7fb.firebaseapp.com',projectId:'meu-estudio-dd7fb',storageBucket:'meu-estudio-dd7fb.firebasestorage.app',messagingSenderId:'288871883816',appId:'1:288871883816:web:eb2348410e89b12776411d'};
+let DB=null,ACESSO_CACHE=null,PHOTOS_R={};
+let CLOUD={on:false,role:null,user:null,waiting:false,waitLocal:false,fromLogin:false,migrated:false,lastSync:0,err:'',pend:false};
+let LASTSYNC={},SEC_TS={},PHOTOS={},DIRTY={},SYNC_QUIET=false,SYNC_T=null,SYNC_UN=[],LAST_EDIT=0;
+try{const _cs=JSON.parse(localStorage.getItem('zv3sync')||'{}');LASTSYNC=_cs.s||{};SEC_TS=_cs.t||{};PHOTOS=_cs.p||{}}catch(e){}
+function fbSaveSync(){try{localStorage.setItem('zv3sync',JSON.stringify({s:LASTSYNC,t:SEC_TS,p:PHOTOS}))}catch(e){}}
+function fbOK(){return!!(window.firebase&&firebase.apps&&firebase.apps.length&&DB)}
+function canon(o){if(o===null||typeof o!=='object')return JSON.stringify(o);if(Array.isArray(o))return'['+o.map(canon).join(',')+']';return'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}'}
+function stripTs(d){const o={};for(const k in d)if(k!='atualizadoEm')o[k]=d[k];return o}
+function fbLoad(){
+  if(window.firebase&&firebase.apps&&firebase.apps.length)return Promise.resolve();
+  if(fbLoad.p)return fbLoad.p;
+  const U=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
+  fbLoad.p=(async()=>{
+    for(const u of U){await new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('sdk'));document.head.appendChild(s)})}
+    if(!firebase.apps.length)firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
+    DB=firebase.firestore();
+    firebase.auth().onAuthStateChanged(u=>{if(u)cloudAuth(u);else if(CLOUD.user){CLOUD.user=null;CLOUD.role=null;CLOUD.on=false;syncDot()}});
+    try{firebase.auth().getRedirectResult()}catch(e){}
+  })().catch(()=>{});
+  return fbLoad.p;
+}
+fbLoad();
+function buildSections(){
+  return{
+    nucleo:{name:S.name||'',user:{n:(S.user||{}).n||'',e:(S.user||{}).e||'',w:(S.user||{}).w||''},color:S.color,icon:S.icon,cat:S.cat,base:S.base||0,cnt:S.cnt||0,theme:S.theme||'auto',cfg:S.cfg||{},hr:S.hr||{},wa:S.wa||{},lb:S.lb||null},
+    clientes:{cl:(S.cl||[]).map(c=>{const x={};for(const k in c)if(k!='pic')x[k]=c[k];return x})},
+    agenda:{ap:S.ap||[]},
+    financeiro:{pg:S.pg||[],dp:S.dp||[]},
+    estoque:{pr:S.pr||[],sm:S.sm||[]},
+    equipe:{eq:S.eq||[]},
+    campanhas:{cp:S.cp||[]},
+    servicos:(S.svc&&S.svc.length)?{svc:S.svc}:null,
+    sistema:{bl:S.bl||[],nt:S.nt||null}
+  };
+}
+function scanDirty(){
+  if(!CLOUD.on)return DIRTY;
+  const secs=buildSections();
+  for(const id in secs){const sec=secs[id];if(!sec){delete DIRTY[id];continue}if(canon(sec)!==LASTSYNC[id])DIRTY[id]=1;else delete DIRTY[id]}
+  return DIRTY;
+}
+function syncPushSoon(){if(!CLOUD.on||CLOUD.role=='waiting')return;LAST_EDIT=Date.now();CLOUD.pend=true;syncDot();clearTimeout(SYNC_T);SYNC_T=setTimeout(syncPush,1500)}
+function syncPush(){
+  if(SYNC_QUIET||!fbOK()||!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
+  const secs=buildSections();let any=false;
+  for(const id in secs){
+    const sec=secs[id];if(!sec)continue;
+    const j=canon(sec);
+    if(LASTSYNC[id]===j){delete DIRTY[id];continue}
+    any=true;DIRTY[id]=1;syncDot();
+    const ts=Date.now();
+    DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},sec)).then(()=>{LASTSYNC[id]=j;SEC_TS[id]=ts;delete DIRTY[id];CLOUD.lastSync=ts;CLOUD.err='';CLOUD.pend=Object.keys(DIRTY).length>0;fbSaveSync();syncDot()}).catch(e=>{CLOUD.err='Falha ao sincronizar';syncDot();if(e&&e.code=='resource-exhausted')toast('Dados muito grandes para sincronizar neste aparelho')});
+  }
+  syncPhotos();
+  if(!any)CLOUD.pend=false;
+  syncDot();
+}
+function syncPhotos(){
+  if(!fbOK()||!CLOUD.on)return;
+  const want={};
+  (S.cl||[]).forEach(c=>{if(c.pic)want['cliente_'+c.id]=c.pic});
+  if(S.logo)want['logo']=S.logo;
+  for(const id in want){
+    const h=H(want[id]);
+    if(PHOTOS[id]===h)continue;
+    DB.collection('fotos').doc(id).set({data:want[id],atualizadoEm:Date.now()}).then(()=>{PHOTOS[id]=h;fbSaveSync()}).catch(()=>{});
+  }
+  for(const id in PHOTOS){
+    if(!(id in want)){DB.collection('fotos').doc(id).delete().catch(()=>{});delete PHOTOS[id]}
+  }
+  fbSaveSync();
+}
+function applySection(id,d){
+  if(!d)return;
+  SYNC_QUIET=true;
+  try{
+    if(id=='nucleo'){
+      if(d.name!=null)S.name=d.name;
+      if(d.user){S.user.n=d.user.n!=null?d.user.n:S.user.n;S.user.e=d.user.e!=null?d.user.e:S.user.e;S.user.w=d.user.w!=null?d.user.w:S.user.w}
+      if(d.color)S.color=d.color;if(d.icon)S.icon=d.icon;if(d.cat!=null)S.cat=d.cat;
+      if(d.base!=null)S.base=d.base;if(d.cnt!=null)S.cnt=d.cnt;
+      if(d.theme)S.theme=d.theme;if(d.cfg)S.cfg=d.cfg;if(d.hr)S.hr=d.hr;if(d.wa)S.wa=d.wa;
+      if(d.lb!==undefined)S.lb=d.lb;
+    }
+    else if(id=='clientes'){S.cl=(d.cl||[]).map(c=>{const l=(S.cl||[]).find(x=>x.id==c.id);if(l&&l.pic)c.pic=l.pic;else if(PHOTOS_R['cliente_'+c.id])c.pic=PHOTOS_R['cliente_'+c.id];return c})}
+    else if(id=='agenda'){S.ap=d.ap||[]}
+    else if(id=='financeiro'){S.pg=d.pg||[];S.dp=d.dp||[]}
+    else if(id=='estoque'){S.pr=d.pr||[];S.sm=d.sm||[]}
+    else if(id=='equipe'){S.eq=d.eq||[]}
+    else if(id=='campanhas'){S.cp=d.cp||[]}
+    else if(id=='servicos'){if(d.svc&&d.svc.length)S.svc=d.svc}
+    else if(id=='sistema'){S.bl=d.bl||[];if(d.nt)S.nt=d.nt}
+    NM();
+  }catch(e){}
+  R();
+  setTimeout(()=>{SYNC_QUIET=false},0);
+}
+function applyPhoto(id,data){
+  if(id=='logo'){if(S.logo!==data){S.logo=data;PHOTOS[id]=H(data);if(S.tab=='in'||S.tab=='cf')R()}}
+  else if(id.indexOf('cliente_')==0){
+    const c=(S.cl||[]).find(x=>x.id==+id.slice(8));
+    if(c){if(c.pic!==data){c.pic=data;PHOTOS[id]=H(data);if(S.tab=='cl'||S.tab=='in')R()}}
+    else PHOTOS_R[id]=data;
+  }
+}
+function applyPhotoDel(id){
+  if(id=='logo'){if(S.logo){S.logo=null;if(S.tab=='in'||S.tab=='cf')R()}}
+  else if(id.indexOf('cliente_')==0){const c=(S.cl||[]).find(x=>x.id==+id.slice(8));if(c&&c.pic){delete c.pic;if(S.tab=='cl'||S.tab=='in')R()}}
+}
+function cloudUn(){SYNC_UN.forEach(u=>{try{u()}catch(e){}});SYNC_UN=[]}
+function cloudListen(){
+  cloudUn();
+  SYNC_UN.push(DB.collection('estado').onSnapshot(sn=>{
+    if(!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
+    scanDirty();
+    sn.docChanges().forEach(ch=>{
+      if(ch.type=='removed')return;
+      if(ch.doc.metadata&&ch.doc.metadata.hasPendingWrites)return;
+      const id=ch.doc.id,d=ch.doc.data(),ts=d.atualizadoEm||0;
+      if(DIRTY[id])return;
+      if(ts<=(SEC_TS[id]||0))return;
+      applySection(id,d);
+      SEC_TS[id]=ts;LASTSYNC[id]=canon(stripTs(d));fbSaveSync();
+    });
+    syncDot();
+  },()=>{CLOUD.err='Sem conexão com a nuvem';syncDot()}));
+  SYNC_UN.push(DB.collection('fotos').onSnapshot(sn=>{
+    if(!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
+    sn.docChanges().forEach(ch=>{
+      const id=ch.doc.id;
+      if(ch.type=='removed'){applyPhotoDel(id);return}
+      const d=ch.doc.data();
+      if(d&&d.data){PHOTOS_R[id]=d.data;PHOTOS[id]=H(d.data);fbSaveSync();applyPhoto(id,d.data)}
+    });
+  },()=>{}));
+  SYNC_UN.push(DB.collection('meta').doc('acesso').onSnapshot(snap=>{
+    if(!snap.exists)return;
+    const a=snap.data();ACESSO_CACHE=a;
+    if(CLOUD.role=='waiting'&&CLOUD.user&&a.membros&&a.membros[CLOUD.user.uid]){
+      CLOUD.role='member';CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.migrated=false;
+      toast('Acesso liberado! Sincronizando dados…');
+      firstSync();R();
+    }else if(CLOUD.role=='owner'&&S.tab=='cf'){R()}
+  },()=>{}));
+}
+function cloudAuth(u){
+  if(!u)return Promise.resolve();
+  if(CLOUD.user&&CLOUD.user.uid==u.uid&&CLOUD.on)return Promise.resolve();
+  if(cloudAuth.p)return cloudAuth.p;
+  cloudAuth.p=(async()=>{
+    CLOUD.user=u;CLOUD.waiting=false;
+    const ref=DB.collection('meta').doc('acesso');
+    let snap;
+    try{snap=await ref.get()}catch(e){CLOUD.err='Sem conexão com a nuvem';syncDot();cloudAuth.p=null;return}
+    if(!snap.exists){
+      try{
+        await DB.runTransaction(async tx=>{
+          const s2=await tx.get(ref);
+          if(!s2.exists)tx.set(ref,{donoUid:u.uid,donoEmail:u.email||'',donoNome:u.displayName||'',membros:{},pedidos:{},criadoEm:Date.now()});
+        });
+      }catch(e){CLOUD.err='Não foi possível criar o acesso';syncDot();cloudAuth.p=null;return}
+      CLOUD.role='owner';
+    }else{
+      const a=snap.data();ACESSO_CACHE=a;
+      if(a.donoUid==u.uid)CLOUD.role='owner';
+      else if(a.membros&&a.membros[u.uid])CLOUD.role='member';
+      else{
+        CLOUD.role='waiting';CLOUD.waiting=true;
+        try{const up={};up['pedidos.'+u.uid]={nome:u.displayName||'',email:u.email||'',ts:Date.now()};await ref.update(up)}catch(e){}
+        CLOUD.on=true;cloudListen();R();syncDot();cloudAuth.p=null;return;
+      }
+    }
+    CLOUD.on=true;CLOUD.waiting=false;
+    if(CLOUD.fromLogin&&S.ob<5){S.ob=5;S.tab='ag'}
+    CLOUD.fromLogin=false;
+    cloudListen();
+    if(!CLOUD.migrated){CLOUD.migrated=true;firstSync()}
+    R();syncDot();
+    cloudAuth.p=null;
+  })();
+  return cloudAuth.p;
+}
+async function firstSync(){
+  if(!fbOK()||!CLOUD.on||(CLOUD.role!='owner'&&CLOUD.role!='member'))return;
+  try{
+    const es=await DB.collection('estado').get(),fs=await DB.collection('fotos').get();
+    const remote={};es.forEach(d=>{remote[d.id]=d.data()});
+    const fotosR={};fs.forEach(d=>{fotosR[d.id]=d.data()});
+    PHOTOS_R={};for(const id in fotosR)if(fotosR[id]&&fotosR[id].data)PHOTOS_R[id]=fotosR[id].data;
+    const local=buildSections();
+    const has={nucleo:!!(S.name||(S.user||{}).n||(S.cl||[]).length||(S.ap||[]).length||S.base>0||S.cnt>0),clientes:(S.cl||[]).length>0,agenda:(S.ap||[]).length>0,financeiro:(S.pg||[]).length>0||(S.dp||[]).length>0,estoque:(S.pr||[]).length>0||(S.sm||[]).length>0,equipe:(S.eq||[]).length>0,campanhas:(S.cp||[]).length>0,servicos:!!(S.svc&&S.svc.length),sistema:(S.bl||[]).length>0};
+    const IDS=['nucleo','clientes','agenda','financeiro','estoque','equipe','campanhas','servicos','sistema'];
+    let up=[],down=[],won=[];
+    for(const id of IDS){
+      const sec=local[id],r=remote[id];
+      const rHas=!!r&&Object.keys(stripTs(r)).length>0;
+      const rts=r?(r.atualizadoEm||0):0,lts=SEC_TS[id]||0;
+      if(!rHas&&has[id]&&sec){
+        const ts=Date.now();
+        await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},sec));
+        LASTSYNC[id]=canon(sec);SEC_TS[id]=ts;up.push(id);
+      }else if(rHas&&!has[id]){
+        applySection(id,r);LASTSYNC[id]=canon(stripTs(r));SEC_TS[id]=rts;down.push(id);
+      }else if(rHas&&has[id]){
+        if(lts>0&&rts>lts){applySection(id,r);LASTSYNC[id]=canon(stripTs(r));SEC_TS[id]=rts;down.push(id);won.push(id+' (nuvem)')}
+        else{const ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},sec));LASTSYNC[id]=canon(sec);SEC_TS[id]=ts;up.push(id);won.push(id+' (aparelho)')}
+      }
+    }
+    const want={};(S.cl||[]).forEach(c=>{if(c.pic)want['cliente_'+c.id]=c.pic});if(S.logo)want['logo']=S.logo;
+    for(const id in want){if(!fotosR[id]){await DB.collection('fotos').doc(id).set({data:want[id],atualizadoEm:Date.now()});PHOTOS[id]=H(want[id])}}
+    for(const id in fotosR){if(fotosR[id]&&fotosR[id].data&&!want[id]){applyPhoto(id,fotosR[id].data);PHOTOS[id]=H(fotosR[id].data)}}
+    fbSaveSync();
+    if(up.length&&down.length)toast('Sincronizado: '+up.length+' grupo(s) enviado(s), '+down.length+' recebido(s)'+(won.length?' · venceu: '+won.join(', '):''));
+    else if(up.length)toast('Seus dados foram enviados para a nuvem');
+    else if(down.length)toast('Dados da nuvem aplicados neste aparelho');
+    R();syncDot();
+  }catch(e){CLOUD.err='Falha ao sincronizar';syncDot()}
+}
+async function gLogin(){
+  if(!fbOK()){fbLoad();return toast('Conectando à nuvem… tente de novo em instantes')}
+  try{
+    const prov=new firebase.auth.GoogleAuthProvider();
+    let res;
+    try{res=await firebase.auth().signInWithPopup(prov)}
+    catch(e){
+      if(e&&e.code=='auth/popup-blocked'){await firebase.auth().signInWithRedirect(prov);return}
+      throw e;
+    }
+    if(res&&res.user)await cloudAuth(res.user);
+  }catch(e){toast('Não foi possível entrar com o Google')}
+}
+function gLogout(){
+  cloudOff();toast('Conta Google desconectada. Os dados continuam só neste aparelho.');R();
+}
+function cloudOff(){
+  cloudUn();CLOUD.on=false;CLOUD.role=null;CLOUD.user=null;CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.fromLogin=false;CLOUD.migrated=false;CLOUD.err='';CLOUD.pend=false;DIRTY={};
+  try{if(fbOK())firebase.auth().signOut()}catch(e){}
+  syncDot();
+}
+function syncDot(){
+  const e=document.querySelector('.sdot');if(!e)return;
+  const pend=CLOUD.pend||Object.keys(DIRTY).length>0;
+  e.className='sdot '+(!CLOUD.on?'':CLOUD.err?'err':pend?'pend':'on');
+  e.title=!CLOUD.on?'Não sincronizado — dados só neste aparelho':CLOUD.err?CLOUD.err:pend?'Sincronizando…':'Sincronizado';
+}
+function syncInfo(){
+  if(!CLOUD.on)return toast('Não sincronizado — os dados ficam só neste aparelho. Conecte com o Google em Configurações.');
+  if(CLOUD.role=='waiting')return toast('Aguardando liberação do dono do estúdio.');
+  toast('Sincronizado como '+(CLOUD.user&&CLOUD.user.email||'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+(Object.keys(DIRTY).length?' · enviando alterações…':''));
+}
+function WAIT(){const u=CLOUD.user||{};return`<div class="ob" style="text-align:center"><div class="logo" style="margin:40px auto 10px;width:64px;height:64px;font-size:30px">🪷</div><h1>Aguardando liberação</h1><p class="c">Você entrou com <b>${E(u.email||'')}</b>.<br>O dono do estúdio precisa aprovar seu acesso para sincronizar os dados.</p><p class="c mu">Enquanto isso, você pode continuar usando o app só neste aparelho.</p><button class="btn" onclick="CLOUD.waitLocal=true;R()">Continuar sem sincronizar</button><div style="height:8px"></div><button class="btn o" onclick="gLogout()">Sair da conta Google</button></div>`}
+function SYNC_(){
+  const c=CLOUD;
+  let h='<div class="cd"><b>Sincronização na nuvem</b>';
+  if(!fbOK())h+='<p class="mu" style="margin:4px 0 8px">Sem conexão com a nuvem no momento. Os dados continuam salvos neste aparelho.</p>';
+  else if(!c.user)h+=`<p class="mu" style="margin:4px 0 8px">Conecte sua conta Google para os dados do estúdio ficarem iguais em todos os aparelhos.</p><button class="btn o" onclick="gLogin()">Entrar com Google</button>`;
+  else if(c.role=='waiting')h+=`<p class="mu" style="margin:4px 0 8px">Aguardando liberação do dono do estúdio (${E(c.user.email||'')}). Enquanto isso, o app funciona só neste aparelho.</p><button class="btn o" onclick="gLogout()">Sair da conta Google</button>`;
+  else h+=`<p class="mu" style="margin:4px 0 8px">Conectado como <b>${E(c.user.email||'')}</b>${c.role=='owner'?' · você é o dono do estúdio':''} · ${Object.keys(DIRTY).length?'há alterações para enviar':'tudo sincronizado'}${c.lastSync?' · última sync '+new Date(c.lastSync).toLocaleTimeString('pt-BR'):''}.</p><button class="btn o" onclick="gLogout()">Desconectar Google</button>`;
+  if(c.role=='owner'){
+    const a=ACESSO_CACHE||{membros:{},pedidos:{}};
+    const peds=Object.entries(a.pedidos||{}),mem=Object.entries(a.membros||{});
+    h+='<div style="margin-top:14px"><b>Acessos</b>';
+    h+=peds.length?'<p class="mu" style="margin:6px 0">Pedidos de acesso:</p>'+peds.map(x=>`<div class="li"><div style="flex:1"><b>${E(x[1].nome||'')}</b><div class="mu">${E(x[1].email||'')}</div></div><a class="lk" onclick="acessoDec('${x[0]}',1)">Liberar</a><a class="lk" onclick="acessoDec('${x[0]}',0)">Negar</a></div>`).join(''):'<p class="mu" style="margin:6px 0">Nenhum pedido de acesso.</p>';
+    h+=mem.length?'<p class="mu" style="margin:10px 0 4px">Quem pode acessar:</p>'+mem.map(x=>`<div class="li"><div style="flex:1"><b>${E(x[1].nome||'')}</b><div class="mu">${E(x[1].email||'')}</div></div><a class="lk" onclick="acessoRem('${x[0]}')">Remover</a></div>`).join(''):'';
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function acessoDec(uid,ok){
+  const ref=DB.collection('meta').doc('acesso');
+  if(ok){
+    const a=ACESSO_CACHE||{},p=(a.pedidos||{})[uid]||{},upd={};
+    upd['membros.'+uid]={nome:p.nome||'',email:p.email||''};
+    upd['pedidos.'+uid]=firebase.firestore.FieldValue.delete();
+    ref.update(upd).then(()=>toast('Acesso liberado')).catch(()=>toast('Não foi possível liberar'));
+  }else{
+    const upd={};upd['pedidos.'+uid]=firebase.firestore.FieldValue.delete();
+    ref.update(upd).then(()=>toast('Pedido negado')).catch(()=>toast('Não foi possível negar'));
+  }
+}
+function acessoRem(uid){
+  if(!confirm('Remover o acesso desta pessoa? Ela volta a ver só os dados do próprio aparelho.'))return;
+  const upd={};upd['membros.'+uid]=firebase.firestore.FieldValue.delete();
+  DB.collection('meta').doc('acesso').update(upd).then(()=>toast('Acesso removido')).catch(()=>toast('Não foi possível remover'));
+}
+setInterval(()=>{if(CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')){scanDirty();if(Object.keys(DIRTY).length)syncPush()}},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CLOUD.on)syncPush()});
+window.addEventListener('online',()=>{if(CLOUD.on)syncPush()});
+/* ===== fim da sincronização na nuvem ===== */
+
 const cn=id=>(S.cl.find(c=>c.id==id)||{n:'Cliente'}).n;
 function toast(x){const t=$('#t');t.textContent=x;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',2200)}
 const om=h=>{$('#m').innerHTML='<div class="sh">'+h+'</div>';$('#m').className='on'},cm=()=>$('#m').className='';
@@ -229,7 +529,7 @@ s.onpointerdown=e=>{on=true;pts=[];try{s.setPointerCapture(e.pointerId)}catch(x)
 s.onpointermove=e=>{if(!on)return;const p=xy(e);hit(p);draw(p)};
 s.onpointerup=()=>{if(!on)return;on=false;const r=pts.join('');pts=[];draw();cb(r)};draw()}
 const hs9=b=>`<svg id="pt" viewBox="0 0 240 240" style="width:${b?'min(84vw,340px,56vh)':'240px'};height:${b?'min(84vw,340px,56vh)':'240px'};touch-action:none;margin:10px auto;display:block"></svg>`;
-function LOGIN(){return`<div class="ob"><div class="row" style="justify-content:center;margin-top:30px"><div class="logo">🪷</div><div><b style="font-size:22px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div><h1>Entrar</h1><p class="c">Acesse sua conta neste aparelho.</p><label>E-mail ou WhatsApp</label><input id="l1" autocomplete="username" value="${E((S.user&&(S.user.e||S.user.w))||'')}"><label>Senha</label><input id="l2" type="password" onkeydown="if(event.key=='Enter')lgn()"><button class="btn" onclick="lgn()">Entrar</button><p class="c lk" onclick="S.ob=0;R()">Criar uma conta</p></div>`}
+function LOGIN(){return`<div class="ob"><div class="row" style="justify-content:center;margin-top:30px"><div class="logo">🪷</div><div><b style="font-size:22px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div><h1>Entrar</h1><p class="c">Acesse sua conta neste aparelho.</p><label>E-mail ou WhatsApp</label><input id="l1" autocomplete="username" value="${E((S.user&&(S.user.e||S.user.w))||'')}"><label>Senha</label><input id="l2" type="password" onkeydown="if(event.key=='Enter')lgn()"><button class="btn" onclick="lgn()">Entrar</button><button class="btn o" style="margin-top:10px" onclick="CLOUD.fromLogin=true;gLogin()">Entrar com Google</button><p class="c mu">Com o Google, os dados do estúdio ficam iguais em todos os aparelhos.</p><p class="c lk" onclick="S.ob=0;R()">Criar uma conta</p></div>`}
 function lgn(){const u=S.user||{};if(!u.h)return toast('Nenhuma conta com senha neste aparelho. Crie uma conta.');const id=$('#l1').value.trim().toLowerCase(),dg=x=>(x||'').replace(/\D/g,''),ok=id&&(id==(u.e||'').toLowerCase()||(dg(id).length>6&&dg(id)==dg(u.w)));if(!ok||H($('#l2').value)!=u.h)return toast('E-mail/WhatsApp ou senha incorretos');S.ob=5;S.tab='ag';LK=false;R()}
 function sair(){if(!S.user.h){om(`<h3 style="margin-top:0">Defina uma senha</h3><p class="mu">Para entrar de novo depois de sair, informe um e-mail e crie uma senha.</p><label>E-mail</label><input id="se" type="email" value="${E(S.user.e||'')}"><label>Senha</label><input id="sn" type="password"><button class="btn" onclick="sp1()">Salvar e sair</button>`);return}if(confirm('Sair da conta? Seus dados ficam salvos neste aparelho.')){S.ob=-1;R()}}
 function sp1(){const v=$('#sn').value,e=$('#se').value.trim();if(!e)return toast('Informe um e-mail');if(v.length<6)return toast('A senha precisa de 6+ caracteres');S.user.e=e;S.user.h=H(v);cm();S.ob=-1;R()}
@@ -244,7 +544,7 @@ function lkk(k){if(k=='⌫')LP=LP.slice(0,-1);else LP+=k;if(LP.length==4){if(H(L
 function lkp(r){if(r.length>=4&&H(r)==S.lock.h){LK=false;R()}else toast('Padrão incorreto')}
 function forg(){om(`<h3 style="margin-top:0">Desbloquear</h3>${S.user&&S.user.h?'<label>Senha da conta</label><input id="fp" type="password"><button class="btn" onclick="fpo()">Desbloquear</button><div style="height:8px"></div>':'<p class="mu">Esta conta não tem senha cadastrada.</p>'}<button class="btn o" style="color:var(--rt)" onclick="fpx()">Apagar todos os dados e remover o bloqueio</button>`)}
 function fpo(){if(H($('#fp').value)!=S.user.h)return toast('Senha incorreta');LK=false;S.lock=null;cm();R();toast('Bloqueio removido. Defina um novo em Configurações.')}
-function fpx(){if(!confirm('Apagar TODOS os dados deste aparelho?'))return;const th=S.theme;S=blank();S.theme=th;rsv();LK=false;cm();R()}
+function fpx(){if(!confirm('Apagar TODOS os dados deste aparelho?'))return;const th=S.theme;cloudOff();S=blank();S.theme=th;rsv();LK=false;cm();R()}
 let WC={st:'',chats:[],code:''},WM=[],WL=[],WT,WM2='qr';
 const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),P=x=>{const d=(x||'').replace(/\D/g,'');return d.length<=11?'55'+d:d};
 const WA=()=>S.wa||(S.wa={url:'',key:''}),wpoll=f=>{clearInterval(WT);f();WT=setInterval(f,3000)};
@@ -266,13 +566,13 @@ const LG=()=>S.logo?`<img src="${S.logo}">`:S.icon;
 const TH=c=>`<div class="cd"><b>Aparência</b><div class="pills">${[['auto','🌗 Automático'],['light','☀️ Claro'],['dark','🌙 Noturno']].map(x=>`<span class="pill ${(S.theme||'auto')==x[0]?'on':''}" onclick="setTheme('${x[0]}',event)">${x[1]}</span>`).join('')}</div>${c?`<b>Cor do app</b><div class="sw" style="align-items:center">${COL.map(k=>`<i style="background:${k}" class="${S.color==k?'on':''}" onclick="setCol('${k}')">${S.color==k?'✓':''}</i>`).join('')}<input type="color" value="${S.color}" onchange="setCol(this.value)" style="width:48px;height:40px;padding:2px;margin:0"></div>`:''}</div>`;
 function pickLogo(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256,s=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);S.logo=c.toDataURL('image/png');R();toast('Logo atualizada')};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(fl)};f.click()}
 function rst(){om(`<h3 style="margin-top:0">Zerar dados do app</h3><p class="mu">Escolha o que apagar. Isso não pode ser desfeito.</p><button class="btn o" onclick="rsc(1)">Zerar clientes, agenda e financeiro</button><div style="height:8px"></div><button class="btn" style="background:var(--rt)" onclick="rsc(2)">Apagar tudo e recomeçar do zero</button><div style="height:8px"></div><button class="btn o" onclick="cm()">Cancelar</button>`)}
-function rs(n){const th=S.theme;if(n==1){S.cl=[];S.ap=[];S.pg=[];S.dp=[];S.bl=[];S.pr=[];S.sm=[];S.base=0;S.cnt=0;S.tab='in'}else{S=blank();S.theme=th;rsv()}cm();R();toast('Dados zerados')}
+function rs(n){const th=S.theme;cloudOff();if(n==1){S.cl=[];S.ap=[];S.pg=[];S.dp=[];S.bl=[];S.pr=[];S.sm=[];S.base=0;S.cnt=0;S.tab='in'}else{S=blank();S.theme=th;rsv()}cm();R();toast('Dados zerados')}
 function R(){clearInterval(WT);AT();CL();sv();
-const A=$('#app');if(S.lock&&LK&&S.ob>=5){A.innerHTML=LOCK();if(S.lock.t=='pat')PAT('pt',lkp);return}if(S.ob<5){A.innerHTML=ONB();return}
+const A=$('#app');if(S.lock&&LK&&S.ob>=5){A.innerHTML=LOCK();if(S.lock.t=='pat')PAT('pt',lkp);return}if(CLOUD.role=='waiting'&&!CLOUD.waitLocal){A.innerHTML=WAIT();return}if(S.ob<5){A.innerHTML=ONB();return}
 const sc=S.chat?CHT():{in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,wa:WAT,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
-const sy=($('main')||{}).scrollTop||0;A.dataset.np=S.chat?'x':S.nav.pos;A.innerHTML='<main>'+sc+'</main>'+(S.tab=='cl'?'<button class="btn fab" aria-label="Novo cliente" onclick="ncl()">+</button>':S.tab=='ag'&&!S.chat&&FW(S.day).length?'<button class="btn fab" aria-label="Novo agendamento" onclick="nap()">+</button>':'')+(S.chat?'':'<nav>'+NVL(nv).map(n=>`<a class="${(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge'))?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>');const mm=$('main');if(mm&&RT==S.tab&&!S.chat)mm.scrollTop=sy;RT=S.tab;PL()}
-const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>`;
+const sy=($('main')||{}).scrollTop||0;A.dataset.np=S.chat?'x':S.nav.pos;A.innerHTML='<main>'+sc+'</main>'+(S.tab=='cl'?'<button class="btn fab" aria-label="Novo cliente" onclick="ncl()">+</button>':S.tab=='ag'&&!S.chat&&FW(S.day).length?'<button class="btn fab" aria-label="Novo agendamento" onclick="nap()">+</button>':'')+(S.chat?'':'<nav>'+NVL(nv).map(n=>`<a class="${(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge'))?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>');const mm=$('main');if(mm&&RT==S.tab&&!S.chat)mm.scrollTop=sy;RT=S.tab;PL();syncDot()}
+const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px"><div class="logo">🪷</div><div><b style="font-size:22px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';
 if(s==0)return`<div class="ob">${D}${L}<h1>Bem-vindo ao seu app de agendamentos</h1><p class="c">Organize clientes, agenda, atendimentos e finanças em um só lugar.</p><div class="g2" style="margin-top:20px"><div class="cd">👥<br><b>Clientes</b><div class="mu">Cadastre e fidelize</div></div><div class="cd">📅<br><b>Agenda</b><div class="mu">Dia organizado</div></div><div class="cd">💬<br><b>WhatsApp</b><div class="mu">Confirme e envie lembretes</div></div><div class="cd">📊<br><b>Financeiro</b><div class="mu">Ganhos e despesas</div></div></div><button class="btn" onclick="S.ob=1;R()">Continuar</button><p class="c lk" onclick="S.ob=5;R()">Pular apresentação</p><p class="c lk" onclick="S.ob=-1;R()">Já tenho conta</p></div>`;
@@ -321,7 +621,7 @@ function svd(i){const n=Object.keys(SV)[i];if(!confirm('Excluir "'+n+'"? Agendam
 function lnk(){const u='https://meuestudio.app/'+S.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-');om(`<h3 style="margin-top:0">Página de agendamento</h3><p class="mu">Compartilhe este link com seus clientes:</p><input readonly value="${u}"><button class="btn" onclick="try{navigator.clipboard.writeText('${u}')}catch(e){};toast('Link copiado')">Copiar link</button>`)}
 function CFG(){const c=S.cfg,K=(i,k)=>`<div class="ck"><input type="checkbox" ${c[k][i]?'checked':''} onchange="S.cfg.${k}[${i}]=this.checked?1:0;sv()">`,tabs=['Loja','Horários'];
 const inp=(l,k,t)=>`<label>${l}</label><input value="${c[k]}" oninput="S.cfg.${k}=this.value">`;
-return`<div style="padding-top:14px"><a class="lk" onclick="go('ge')">‹ Voltar para Gestão</a><h1 style="margin:6px 0 2px">Configurações</h1><p class="mu" style="margin:0">Personalize o funcionamento do seu estúdio.</p>${TH(1)}${NVC()}${NTC()}${SEC()}${BK()}<div class="pills">${tabs.map(x=>`<span class="pill ${S.cfgTab==x?'on':''}" onclick="S.cfgTab='${x}';R()">${x=='Loja'?'Estúdio':x}</span>`).join('')}</div>`+(S.cfgTab=='WhatsApp'?WAC():S.cfgTab=='Horários'?HRS():S.cfgTab!='Loja'?`<div class="cd mu">A aba “${S.cfgTab}” será construída em breve.</div>`:`<div class="cd"><div class="row"><b>Dados do estúdio</b><a class="lk" onclick="pickLogo()">Editar logo</a></div><label>Nome do estúdio</label><input value="${S.name}" oninput="S.name=this.value">${inp('Telefone / WhatsApp','ph')}${inp('Endereço (opcional)','ad')}<div class="row"><div style="flex:3">${inp('Cidade (opcional)','ci')}</div><div style="flex:1">${inp('UF','uf')}</div></div></div><div class="cd"><b>Localização no mapa</b><div style="position:relative;margin-top:8px"><input value="${E(c.map||'')}" placeholder="Cole o link da localização" oninput="S.cfg.map=this.value" style="padding-right:52px;margin:0"><button type="button" onclick="mapv()" aria-label="Colar" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--so);color:var(--pr);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="12" height="16" rx="2.5"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/></svg></button></div></div><div class="cd"><b>Lembrete pelo WhatsApp</b><p class="mu" style="margin:4px 0 8px">Texto enviado ao cliente pelo botão "Avisar". Use {cliente}, {servico}, {data}, {hora}, {valor}, {estudio}, {endereco} e {mapa}.</p><textarea id="cfg_rm" rows="6" oninput="S.cfg.rm=this.value">${E(c.rm||RMD)}</textarea><a class="lk" onclick="S.cfg.rm=RMD;R()">Restaurar texto padrão</a></div><div class="cd"><b>Tipos de atendimento</b>${['Presencial','No local do cliente','Online (consulta)'].map((x,i)=>K(i,'tp')+x+'</div>').join('')}</div><div class="cd"><b>Formas de pagamento</b>${['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Outros'].map((x,i)=>K(i,'pg')+x+'</div>').join('')}${inp('Chave Pix (opcional)','pix')}${inp('Nome do titular','pixn')}</div><div class="row"><button class="btn o" onclick="if(confirm('Restaurar configurações padrão?')){S.cfg=dcfg();R();toast('Padrão restaurado')}">↺ Restaurar padrão</button><button class="btn" onclick="sv();toast('Configurações salvas')">Salvar configurações</button></div>`)+`<button class="btn o" style="margin-top:14px" onclick="sair()">Sair da conta</button><button class="btn o" style="margin-top:10px;color:var(--rt)" onclick="rst()">Zerar dados do app</button></div>`}
+return`<div style="padding-top:14px"><a class="lk" onclick="go('ge')">‹ Voltar para Gestão</a><h1 style="margin:6px 0 2px">Configurações</h1><p class="mu" style="margin:0">Personalize o funcionamento do seu estúdio.</p>${TH(1)}${NVC()}${NTC()}${SEC()}${BK()}${SYNC_()}<div class="pills">${tabs.map(x=>`<span class="pill ${S.cfgTab==x?'on':''}" onclick="S.cfgTab='${x}';R()">${x=='Loja'?'Estúdio':x}</span>`).join('')}</div>`+(S.cfgTab=='WhatsApp'?WAC():S.cfgTab=='Horários'?HRS():S.cfgTab!='Loja'?`<div class="cd mu">A aba “${S.cfgTab}” será construída em breve.</div>`:`<div class="cd"><div class="row"><b>Dados do estúdio</b><a class="lk" onclick="pickLogo()">Editar logo</a></div><label>Nome do estúdio</label><input value="${S.name}" oninput="S.name=this.value">${inp('Telefone / WhatsApp','ph')}${inp('Endereço (opcional)','ad')}<div class="row"><div style="flex:3">${inp('Cidade (opcional)','ci')}</div><div style="flex:1">${inp('UF','uf')}</div></div></div><div class="cd"><b>Localização no mapa</b><div style="position:relative;margin-top:8px"><input value="${E(c.map||'')}" placeholder="Cole o link da localização" oninput="S.cfg.map=this.value" style="padding-right:52px;margin:0"><button type="button" onclick="mapv()" aria-label="Colar" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--so);color:var(--pr);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="12" height="16" rx="2.5"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/></svg></button></div></div><div class="cd"><b>Lembrete pelo WhatsApp</b><p class="mu" style="margin:4px 0 8px">Texto enviado ao cliente pelo botão "Avisar". Use {cliente}, {servico}, {data}, {hora}, {valor}, {estudio}, {endereco} e {mapa}.</p><textarea id="cfg_rm" rows="6" oninput="S.cfg.rm=this.value">${E(c.rm||RMD)}</textarea><a class="lk" onclick="S.cfg.rm=RMD;R()">Restaurar texto padrão</a></div><div class="cd"><b>Tipos de atendimento</b>${['Presencial','No local do cliente','Online (consulta)'].map((x,i)=>K(i,'tp')+x+'</div>').join('')}</div><div class="cd"><b>Formas de pagamento</b>${['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Outros'].map((x,i)=>K(i,'pg')+x+'</div>').join('')}${inp('Chave Pix (opcional)','pix')}${inp('Nome do titular','pixn')}</div><div class="row"><button class="btn o" onclick="if(confirm('Restaurar configurações padrão?')){S.cfg=dcfg();R();toast('Padrão restaurado')}">↺ Restaurar padrão</button><button class="btn" onclick="sv();toast('Configurações salvas')">Salvar configurações</button></div>`)+`<button class="btn o" style="margin-top:14px" onclick="sair()">Sair da conta</button><button class="btn o" style="margin-top:10px;color:var(--rt)" onclick="rst()">Zerar dados do app</button></div>`}
 const hm=m=>{m=+m||0;const h=Math.floor(m/60),r=m%60;return(h?h+'h':'')+(h&&r?' ':'')+(r||!h?r+'min':'')};
 const SK=s=>({Agendado:'ag',Confirmado:'co',Pendente:'pe','Em andamento':'an','Concluído':'cc',Cancelado:'ca',Falta:'fa'}[s]||'ag');
 const ITS=a=>a.it||[{n:a.sv,p:a.p,m:a.m}];
