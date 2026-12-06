@@ -280,6 +280,7 @@ function fbSaveSync(){try{localStorage.setItem('zv3sync',JSON.stringify({s:LASTS
 function fbOK(){return!!(window.firebase&&firebase.apps&&firebase.apps.length&&DB)}
 function canon(o){if(o===null||typeof o!=='object')return JSON.stringify(o);if(Array.isArray(o))return'['+o.map(canon).join(',')+']';return'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}'}
 function stripTs(d){const o={};for(const k in d)if(k!='atualizadoEm')o[k]=d[k];return o}
+function cleanUndef(o){if(Array.isArray(o))return o.map(x=>x===undefined?null:cleanUndef(x));if(o&&typeof o=='object'){const r={};for(const k in o)if(o[k]!==undefined)r[k]=cleanUndef(o[k]);return r}return o}
 let _us=0;function uid(){return Date.now()*1000+(_us=(_us+1)%1000)}
 function hid(x){const s=String(x);let h=0;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return Math.abs(h)}
 function idOf(x){if(x&&typeof x=='object')return x.id!==undefined?x.id:(Array.isArray(x)?x[0]:undefined);return x}
@@ -320,11 +321,12 @@ function mergeSec(id,localSec,remoteSec,lastSec){
 function lastSec(id){try{return LASTSYNC[id]?JSON.parse(LASTSYNC[id]):null}catch(e){return null}}
 function cloudSec(id,sec){
   if(!sec)return sec;
+  let out=sec;
   if(id=='agenda'&&(sec.ap||[]).length){
     const ap=sec.ap.map(a=>{if(a.h&&a.h.length>10){const c=Object.assign({},a);c.h=a.h.slice(-10);return c}return a});
-    return Object.assign({},sec,{ap});
+    out=Object.assign({},sec,{ap});
   }
-  return sec;
+  return cleanUndef(out);
 }
 function fbLoad(){
   if(window.firebase&&firebase.apps&&firebase.apps.length)return Promise.resolve();
@@ -376,6 +378,7 @@ async function syncPush(){
       const rsnap=await DB.collection('estado').doc(id).get();
       if(rsnap.exists){const rd=rsnap.data();if(rd&&canon(stripTs(rd))!==LASTSYNC[id])payload=mergeSec(id,csec,stripTs(rd),lastSec(id))}
     }catch(e){}
+    payload=cleanUndef(payload);
     const pj=canon(payload),ts=Date.now();
     DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},payload)).then(()=>{LASTSYNC[id]=pj;SEC_TS[id]=ts;delete DIRTY[id];CLOUD.lastSync=ts;CLOUD.err='';CLOUD.pend=Object.keys(DIRTY).length>0;fbSaveSync();syncDot();if(pj!==j){try{applySection(id,payload)}catch(e){}}}).catch(e=>{CLOUD.err='Falha ao sincronizar';syncDot();if(e&&e.code=='resource-exhausted')toast('Dados muito grandes para sincronizar neste aparelho')});
   }
@@ -391,7 +394,7 @@ function syncPhotos(){
   for(const id in want){
     const h=H(want[id]);
     if(PHOTOS[id]===h)continue;
-    DB.collection('fotos').doc(id).set({data:want[id],atualizadoEm:Date.now()}).then(()=>{PHOTOS[id]=h;fbSaveSync()}).catch(()=>{CLOUD.err='Falha ao enviar foto';syncDot()});
+    DB.collection('fotos').doc(id).set(cleanUndef({data:want[id],atualizadoEm:Date.now()})).then(()=>{PHOTOS[id]=h;fbSaveSync()}).catch(()=>{CLOUD.err='Falha ao enviar foto';syncDot()});
   }
   for(const id in PHOTOS){
     if(!(id in want)){DB.collection('fotos').doc(id).delete().catch(()=>{CLOUD.err='Falha ao sincronizar foto';syncDot()});delete PHOTOS[id]}
@@ -579,6 +582,7 @@ function syncDot(){
 function syncInfo(){
   if(!CLOUD.on)return toast('Não sincronizado — os dados ficam só neste aparelho. Conecte com o Google em Configurações.');
   if(CLOUD.role=='waiting')return toast('Aguardando liberação do dono do estúdio.');
+  if(CLOUD.err)return toast(CLOUD.err+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):''));
   toast('Sincronizado como '+(CLOUD.user&&CLOUD.user.email||'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+(Object.keys(DIRTY).length?' · enviando alterações…':''));
 }
 function WAIT(){const u=CLOUD.user||{};return`<div class="ob" style="text-align:center"><div class="logo" style="margin:40px auto 10px;width:64px;height:64px;font-size:30px">🪷</div><h1>Aguardando liberação</h1><p class="c">Você entrou com <b>${E(u.email||'')}</b>.<br>O dono do estúdio precisa aprovar seu acesso para sincronizar os dados.</p><p class="c mu">Enquanto isso, você pode continuar usando o app só neste aparelho.</p><button class="btn" onclick="CLOUD.waitLocal=true;R()">Continuar sem sincronizar</button><div style="height:8px"></div><button class="btn o" onclick="gLogout()">Sair da conta Google</button></div>`}
@@ -811,7 +815,7 @@ function naa(){napC();NA.it.push({n:'',p:'',m:''});napR()}
 function nar(i){napC();NA.it.splice(i,1);napR()}
 function nad(){napC();NA.pd.push({id:'',n:'',q:1,v:''});napR()}
 function npr(i){napC();NA.pd.splice(i,1);napR()}
-function nao(){napC();const A=NA;if(!A.c)return toast('Selecione o cliente');const it=A.it.filter(x=>x.n);if(!it.length)return toast('Selecione ao menos um serviço');if(!A.d||!A.t)return toast('Informe data e horário');if((!A.eid||A.d!=A.od||A.t!=A.ot)&&past(A.d,A.t))return toast('Esse horário já passou. Escolha um horário a partir de agora.');const its=it.map(x=>({n:x.n,p:+x.p||0,m:+x.m||0}));if(its.some(x=>!(x.m>0)))return toast('Informe o tempo de cada serviço');const pd=A.pd.filter(x=>x.id!=='').map(x=>({id:x.id,n:x.n,q:+x.q||1,v:+x.v||0}));if(pd.some(x=>!x.n))return toast('Informe o nome do produto');const m=its.reduce((s,x)=>s+x.m,0),p=its.reduce((s,x)=>s+x.p,0)+pd.reduce((s,x)=>s+x.v,0),pr=+A.pr||undefined,c=cfl(A.d,A.t,m,A.eid||0,pr);if(c)return toast(c);const a={id:uid(),d:A.d,t:A.t,c:+A.c,sv:its.map(x=>x.n).join(' + '),it:its,pd,st:'Agendado',p,m,h:[],pr};if(A.eid){const o=S.ap.find(x=>x.id==A.eid);Object.assign(o,{d:a.d,t:a.t,c:a.c,sv:a.sv,it:a.it,pd:a.pd,p:a.p,m:a.m,pr:a.pr,np:0,nl:0});lg(o,'Editado');notify('ag','Agendamento editado',cn(o.c)+' · '+o.sv+' · '+fm(o.d)+' às '+o.t);S.day=o.d;S.rg=null;S.tab='ag';NA=null;cm();R();return toast('Agendamento atualizado')}lg(a,c?'Criado (encaixe)':'Criado');S.ap.push(a);notify('ag','Novo agendamento',cn(a.c)+' · '+a.sv+' · '+fm(a.d)+' às '+a.t);S.day=A.d;S.rg=null;S.tab='ag';NA=null;cm();R();toast('Agendamento criado');if(A.w)setTimeout(()=>wam(a.id),350)}
+function nao(){napC();const A=NA;if(!A.c)return toast('Selecione o cliente');const it=A.it.filter(x=>x.n);if(!it.length)return toast('Selecione ao menos um serviço');if(!A.d||!A.t)return toast('Informe data e horário');if((!A.eid||A.d!=A.od||A.t!=A.ot)&&past(A.d,A.t))return toast('Esse horário já passou. Escolha um horário a partir de agora.');const its=it.map(x=>({n:x.n,p:+x.p||0,m:+x.m||0}));if(its.some(x=>!(x.m>0)))return toast('Informe o tempo de cada serviço');const pd=A.pd.filter(x=>x.id!=='').map(x=>({id:x.id,n:x.n,q:+x.q||1,v:+x.v||0}));if(pd.some(x=>!x.n))return toast('Informe o nome do produto');const m=its.reduce((s,x)=>s+x.m,0),p=its.reduce((s,x)=>s+x.p,0)+pd.reduce((s,x)=>s+x.v,0),pr=+A.pr||0,c=cfl(A.d,A.t,m,A.eid||0,pr);if(c)return toast(c);const a={id:uid(),d:A.d,t:A.t,c:+A.c,sv:its.map(x=>x.n).join(' + '),it:its,pd,st:'Agendado',p,m,h:[]};if(pr)a.pr=pr;if(A.eid){const o=S.ap.find(x=>x.id==A.eid);Object.assign(o,{d:a.d,t:a.t,c:a.c,sv:a.sv,it:a.it,pd:a.pd,p:a.p,m:a.m,np:0,nl:0});if(a.pr!==undefined)o.pr=a.pr;else delete o.pr;lg(o,'Editado');notify('ag','Agendamento editado',cn(o.c)+' · '+o.sv+' · '+fm(o.d)+' às '+o.t);S.day=o.d;S.rg=null;S.tab='ag';NA=null;cm();R();return toast('Agendamento atualizado')}lg(a,c?'Criado (encaixe)':'Criado');S.ap.push(a);notify('ag','Novo agendamento',cn(a.c)+' · '+a.sv+' · '+fm(a.d)+' às '+a.t);S.day=A.d;S.rg=null;S.tab='ag';NA=null;cm();R();toast('Agendamento criado');if(A.w)setTimeout(()=>wam(a.id),350)}
 /* serviços com horas e minutos */
 function sve(i){const n=Object.keys(SV)[i],v=SV[n]||['',60];om(`<h3 style="margin-top:0">${n?'Editar':'Novo'} serviço</h3><label>Nome</label><input id="s1" value="${E(n||'')}"><label>Preço (R$)</label><input id="s2" type="number" step="0.01" value="${v[0]}"><label>Tempo de serviço</label><div class="row"><div style="flex:1"><label>Horas</label><input id="s3" type="number" min="0" value="${Math.floor(v[1]/60)}"></div><div style="flex:1"><label>Minutos</label><input id="s4" type="number" min="0" max="59" value="${v[1]%60}"></div></div><label>Categoria</label><input id="s5" list="catdl" value="${E(v[2]||catInf(n||''))}" placeholder="Aplicação, Manutenção, Extras ou outra"><datalist id="catdl"><option value="Aplicação"><option value="Manutenção"><option value="Extras"><option value="Geral"></datalist><button class="btn" onclick="svo(${i})">Salvar</button>${n?`<button class="btn o" style="margin-top:8px;color:var(--rt)" onclick="svd(${i})">Excluir serviço</button>`:''}<button class="btn o" style="margin-top:8px" onclick="svs()">Voltar</button>`)}
 function svo(i){const old=Object.keys(SV)[i],n=$('#s1').value.trim(),p=+$('#s2').value,m=(+$('#s3').value||0)*60+(+$('#s4').value||0),cat=($('#s5').value||'').trim()||'Geral';if(!n||!(p>=0)||!(m>0))return toast('Informe nome, preço e tempo');if(n!=old&&SV[n])return toast('Já existe um serviço com esse nome');const e=Object.entries(SV).filter(x=>x[0]!=old);e.splice(i>=0?i:e.length,0,[n,[p,m,cat]]);Object.keys(SV).forEach(x=>delete SV[x]);e.forEach(x=>SV[x[0]]=x[1]);if(old&&n!=old){S.ap.forEach(a=>{if(a.sv==old)a.sv=n;(a.it||[]).forEach(x=>{if(x.n==old)x.n=n})});S.cl.forEach(c=>{if(c.sv==old)c.sv=n})}S.svc=Object.entries(SV);cm();R();toast('Serviço salvo')}
@@ -971,7 +975,7 @@ function dup(id){const a=S.ap.find(x=>x.id==id),t0=ds(new Date());NA={c:a.c,d:a.
 function ed(id){const a=S.ap.find(x=>x.id==id);NA={c:a.c,d:a.d,t:a.t,pr:a.pr||'',it:ITS(a).map(x=>({n:x.n,p:x.p,m:x.m})),pd:(a.pd||[]).map(x=>({id:x.id,n:x.n,q:x.q,v:x.v})),eid:a.id,od:a.d,ot:a.t};napR()}
 function rm(id){const a=S.ap.find(x=>x.id==id),fin=/Concluído|Cancelado|Falta/.test(a.st),t0=ds(new Date());om(`<h3 style="margin-top:0">Remarcar · ${E(cn(a.c))}</h3>${fin?'<p class="mu" style="margin:0 0 10px">Este agendamento já foi finalizado. Remarcar cria um novo agendamento com os mesmos serviços, e o original fica no histórico.</p>':''}<label>Data</label>${DI('r1',fin||a.d<t0?t0:a.d,{min:t0})}<label>Horário</label>${TI('r2',fin?'':a.t,{q:'qsRm',a:id})}<button class="btn" onclick="rmo(${id})">${fin?'Criar novo agendamento':'Confirmar'}</button>`)}
 function rmo(id){const a=S.ap.find(x=>x.id==id),d=$('#r1').value,t=$('#r2').value,fin=/Concluído|Cancelado|Falta/.test(a.st);if(!d||!t)return toast('Informe data e horário');if(past(d,t))return toast('Esse horário já passou. Escolha um horário a partir de agora.');const c=cfl(d,t,a.m,fin?0:id,a.pr);if(c)return toast(c);const f2=x=>x.split('-').reverse().join('/');
-if(fin){const n=Object.assign({},a,{id:uid(),d,t,st:'Agendado',h:[],np:0,nl:0,cons:0,wa:undefined,it:ITS(a).map(x=>Object.assign({},x)),pd:(a.pd||[]).map(x=>Object.assign({},x))});lg(n,'Remarcado a partir do agendamento de '+f2(a.d)+' '+a.t);S.ap.push(n);notify('ag','Novo agendamento (remarcado)',cn(n.c)+' · '+n.sv+' · '+f2(d)+' às '+t);S.day=d;S.rg=null;cm();R();return toast('Novo agendamento criado')}
+if(fin){const n=Object.assign({},a,{id:uid(),d,t,st:'Agendado',h:[],np:0,nl:0,cons:0,it:ITS(a).map(x=>Object.assign({},x)),pd:(a.pd||[]).map(x=>Object.assign({},x))});delete n.wa;lg(n,'Remarcado a partir do agendamento de '+f2(a.d)+' '+a.t);S.ap.push(n);notify('ag','Novo agendamento (remarcado)',cn(n.c)+' · '+n.sv+' · '+f2(d)+' às '+t);S.day=d;S.rg=null;cm();R();return toast('Novo agendamento criado')}
 lg(a,'Remarcado de '+f2(a.d)+' '+a.t+' para '+f2(d)+' '+t);a.d=d;a.t=t;a.np=0;a.nl=0;S.day=d;notify('ag','Agendamento remarcado',cn(a.c)+' · '+f2(d)+' às '+t);cm();R();toast('Remarcado')}
 function atv(id){const c=S.cl.find(x=>x.id==id);c.off=!c.off;R();toast(c.off?'Cliente inativado':'Cliente ativado')}
 function pickPic(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas'),z=256,m=Math.min(im.width,im.height);cv.width=cv.height=z;cv.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);NP.pic=cv.toDataURL('image/jpeg',.85);const e=$('#npv');if(e)e.innerHTML='<img src="'+NP.pic+'">'};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(fl)};f.click()}
