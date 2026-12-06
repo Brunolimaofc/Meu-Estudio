@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function acessoDoc() {
+      return get(/databases/$(database)/documents/meta/acesso);
+    }
+
+    // NUNCA usar acessoDoc().exists — ".exists" não é uma propriedade válida
+    // no resultado de get() nas regras (foi um bug real no projeto Financeiro).
+    // A forma correta é exists() com o caminho completo do documento.
+    function acessoExiste() {
+      return exists(/databases/$(database)/documents/meta/acesso);
+    }
+
+    function membros() {
+      return acessoDoc().data.get('membros', {});
+    }
+
+    function isGoogleUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isOwner() {
+      return isGoogleUser() && acessoExiste()
+        && acessoDoc().data.donoUid == request.auth.uid;
+    }
+
+    function isMember() {
+      return isGoogleUser() && acessoExiste()
+        && (acessoDoc().data.donoUid == request.auth.uid
+          || request.auth.uid in membros());
+    }
+
+    // Controle de acesso: o primeiro login com Google cria o documento como dono.
+    // Os demais só conseguem registrar o pedido em "pedidos".
+    match /meta/acesso {
+      allow read: if isGoogleUser();
+      allow create: if isGoogleUser()
+        && request.resource.data.donoUid == request.auth.uid
+        && request.resource.data.membros is map
+        && request.resource.data.pedidos is map;
+      allow update: if isOwner()
+        || (isGoogleUser()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pedidos'])
+          && request.resource.data.get('pedidos', {}).diff(resource.data.get('pedidos', {})).affectedKeys().hasOnly([request.auth.uid]));
+      allow delete: if false;
+    }
+
+    // Dados do estúdio, por seção (estado/<secao>) + fotos (fotos/<id>).
+    // Somente o dono e os membros aprovados leem e escrevem.
+    match /estado/{doc} {
+      allow read, write: if isMember();
+    }
+
+    match /fotos/{doc} {
+      allow read, write: if isMember();
+    }
+  }
+}
