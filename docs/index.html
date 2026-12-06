@@ -106,6 +106,64 @@ main h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(-
 .sdot.on{background:#22c55e}
 .sdot.pend{background:#f5b301}
 .sdot.err{background:#ef4444}
+/* ===== Modernização 2 (2026-12-05): ritmo, profundidade e micro-interações ===== */
+body{letter-spacing:-.012em}
+::selection{background:color-mix(in srgb,var(--pr) 24%,transparent)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.pt{font-size:clamp(26px,6.5vw,32px)}
+.top{position:sticky;top:0;z-index:5;margin:0 -18px;padding:18px 18px 12px;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7)}
+.top .mu{font-weight:600;letter-spacing:.02em}
+.hero{background:linear-gradient(180deg,color-mix(in srgb,var(--pr) 7%,var(--cd)),var(--cd) 72%)}
+.hero small{font-size:12px;font-weight:700;letter-spacing:.09em}
+.hero h1{font-size:clamp(30px,8.5vw,38px)}
+.mu{line-height:1.45}
+main h3{letter-spacing:.09em}
+.cd{transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease}
+.li{border-radius:14px;padding:12px;transition:background .2s ease}
+@media(hover:hover){.li:hover{background:color-mix(in srgb,var(--tx) 4%,transparent)}}
+.av{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tx) 10%,transparent)}
+.btn{box-shadow:0 8px 20px color-mix(in srgb,var(--pr) 32%,transparent);letter-spacing:-.01em;transition:transform .15s ease,filter .2s ease,box-shadow .2s ease}
+.btn.o{box-shadow:none;background:color-mix(in srgb,var(--tx) 3%,var(--cd))}
+@media(hover:hover){.btn.o:hover{background:color-mix(in srgb,var(--tx) 6%,var(--cd));filter:none}}
+.fab{box-shadow:0 12px 28px color-mix(in srgb,var(--pr) 45%,transparent)}
+input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
+input,select{border-radius:16px;padding:14px 16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 14%,transparent)}
+.pill{padding:9px 16px;transition:background .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .15s ease}
+.pill.on{box-shadow:0 4px 12px color-mix(in srgb,var(--tx) 22%,transparent)}
+.pill:active{transform:scale(.96)}
+nav a span{transition:transform .25s ease}
+nav a.on span{transform:scale(1.12)}
+.bell{transition:background .2s ease,transform .15s ease}
+.bell:active{transform:scale(.92)}
+@media(hover:hover){.bell:hover{background:color-mix(in srgb,var(--tx) 5%,var(--cd))}}
+.sh{box-shadow:0 24px 64px rgba(15,18,22,.28);animation:shUp .3s cubic-bezier(.2,.8,.2,1)}
+.sh::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--bd);margin:-8px auto 16px}
+@keyframes shUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+#t{top:auto;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:min(480px,calc(100vw - 32px));text-align:center;box-shadow:0 12px 32px rgba(15,18,22,.3);animation:tUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes tUp{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.ob{padding-top:28px}
+.ob .logo{width:56px;height:56px;font-size:26px;box-shadow:0 10px 24px color-mix(in srgb,var(--pr) 30%,transparent)}
+.ob h1{line-height:1.15}
+.dots i{transition:all .3s ease}
+.ob .g2 .cd{padding:18px 14px}
+.ap{transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease}
+@media(hover:hover){.ap:hover{transform:translateY(-1px);box-shadow:0 4px 8px rgba(15,18,22,.06),0 12px 28px rgba(15,18,22,.09)}}
+.ac{background:var(--cd)}
+.tc{position:relative}
+.tc::before{content:"";position:absolute;left:-8px;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--bd)}
+.dy{transition:background .2s ease,transform .15s ease,box-shadow .2s ease}
+.dy:active{transform:scale(.94)}
+.fr{transition:background .2s ease}
+@media(hover:hover){.fr:hover{background:color-mix(in srgb,var(--so) 80%,transparent)}}
+.ab{transition:transform .15s ease,background .2s ease,border-color .2s ease}
+@media(hover:hover){.ab:hover{background:color-mix(in srgb,var(--tx) 5%,var(--cd))}}
+.ck input{height:20px;flex:none}
+.sw i{transition:transform .15s ease,box-shadow .2s ease}
+.sw i:hover{transform:scale(1.08)}
+.sw i.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 16%,transparent)}
+@media(orientation:landscape) and (max-height:540px){.top{padding:10px 18px 8px}}
+@media(prefers-reduced-motion:reduce){.sh,#t{animation:none}}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -529,7 +587,7 @@ s.onpointerdown=e=>{on=true;pts=[];try{s.setPointerCapture(e.pointerId)}catch(x)
 s.onpointermove=e=>{if(!on)return;const p=xy(e);hit(p);draw(p)};
 s.onpointerup=()=>{if(!on)return;on=false;const r=pts.join('');pts=[];draw();cb(r)};draw()}
 const hs9=b=>`<svg id="pt" viewBox="0 0 240 240" style="width:${b?'min(84vw,340px,56vh)':'240px'};height:${b?'min(84vw,340px,56vh)':'240px'};touch-action:none;margin:10px auto;display:block"></svg>`;
-function LOGIN(){return`<div class="ob"><div class="row" style="justify-content:center;margin-top:30px"><div class="logo">🪷</div><div><b style="font-size:22px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div><h1>Entrar</h1><p class="c">Acesse sua conta neste aparelho.</p><label>E-mail ou WhatsApp</label><input id="l1" autocomplete="username" value="${E((S.user&&(S.user.e||S.user.w))||'')}"><label>Senha</label><input id="l2" type="password" onkeydown="if(event.key=='Enter')lgn()"><button class="btn" onclick="lgn()">Entrar</button><button class="btn o" style="margin-top:10px" onclick="CLOUD.fromLogin=true;gLogin()">Entrar com Google</button><p class="c mu">Com o Google, os dados do estúdio ficam iguais em todos os aparelhos.</p><p class="c lk" onclick="S.ob=0;R()">Criar uma conta</p></div>`}
+function LOGIN(){return`<div class="ob"><div class="row" style="justify-content:center;margin-top:30px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div><h1>Entrar</h1><p class="c">Acesse sua conta neste aparelho.</p><label>E-mail ou WhatsApp</label><input id="l1" autocomplete="username" value="${E((S.user&&(S.user.e||S.user.w))||'')}"><label>Senha</label><input id="l2" type="password" onkeydown="if(event.key=='Enter')lgn()"><button class="btn" onclick="lgn()">Entrar</button><button class="btn o" style="margin-top:10px" onclick="CLOUD.fromLogin=true;gLogin()">Entrar com Google</button><p class="c mu">Com o Google, os dados do estúdio ficam iguais em todos os aparelhos.</p><p class="c lk" onclick="S.ob=0;R()">Criar uma conta</p></div>`}
 function lgn(){const u=S.user||{};if(!u.h)return toast('Nenhuma conta com senha neste aparelho. Crie uma conta.');const id=$('#l1').value.trim().toLowerCase(),dg=x=>(x||'').replace(/\D/g,''),ok=id&&(id==(u.e||'').toLowerCase()||(dg(id).length>6&&dg(id)==dg(u.w)));if(!ok||H($('#l2').value)!=u.h)return toast('E-mail/WhatsApp ou senha incorretos');S.ob=5;S.tab='ag';LK=false;R()}
 function sair(){if(!S.user.h){om(`<h3 style="margin-top:0">Defina uma senha</h3><p class="mu">Para entrar de novo depois de sair, informe um e-mail e crie uma senha.</p><label>E-mail</label><input id="se" type="email" value="${E(S.user.e||'')}"><label>Senha</label><input id="sn" type="password"><button class="btn" onclick="sp1()">Salvar e sair</button>`);return}if(confirm('Sair da conta? Seus dados ficam salvos neste aparelho.')){S.ob=-1;R()}}
 function sp1(){const v=$('#sn').value,e=$('#se').value.trim();if(!e)return toast('Informe um e-mail');if(v.length<6)return toast('A senha precisa de 6+ caracteres');S.user.e=e;S.user.h=H(v);cm();S.ob=-1;R()}
@@ -574,7 +632,7 @@ const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke=
 const sy=($('main')||{}).scrollTop||0;A.dataset.np=S.chat?'x':S.nav.pos;A.innerHTML='<main>'+sc+'</main>'+(S.tab=='cl'?'<button class="btn fab" aria-label="Novo cliente" onclick="ncl()">+</button>':S.tab=='ag'&&!S.chat&&FW(S.day).length?'<button class="btn fab" aria-label="Novo agendamento" onclick="nap()">+</button>':'')+(S.chat?'':'<nav>'+NVL(nv).map(n=>`<a class="${(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge'))?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>');const mm=$('main');if(mm&&RT==S.tab&&!S.chat)mm.scrollTop=sy;RT=S.tab;PL();syncDot()}
 const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
-function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px"><div class="logo">🪷</div><div><b style="font-size:22px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';
+function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';
 if(s==0)return`<div class="ob">${D}${L}<h1>Bem-vindo ao seu app de agendamentos</h1><p class="c">Organize clientes, agenda, atendimentos e finanças em um só lugar.</p><div class="g2" style="margin-top:20px"><div class="cd">👥<br><b>Clientes</b><div class="mu">Cadastre e fidelize</div></div><div class="cd">📅<br><b>Agenda</b><div class="mu">Dia organizado</div></div><div class="cd">💬<br><b>WhatsApp</b><div class="mu">Confirme e envie lembretes</div></div><div class="cd">📊<br><b>Financeiro</b><div class="mu">Ganhos e despesas</div></div></div><button class="btn" onclick="S.ob=1;R()">Continuar</button><p class="c lk" onclick="S.ob=5;R()">Pular apresentação</p><p class="c lk" onclick="S.ob=-1;R()">Já tenho conta</p></div>`;
 if(s==1)return`<div class="ob">${B}${D}${L}<h1>Crie sua conta</h1><p class="c">Configure seu negócio e comece a agendar em poucos minutos.</p><label>Nome do responsável</label><input id="u1" value="${S.user.n}"><label>Nome do estúdio</label><input id="u2" value="${S.name}"><label>E-mail</label><input id="u3" type="email" value="${S.user.e}"><label>WhatsApp</label><input id="u4" value="${S.user.w}"><label>Senha</label><input id="u5" type="password"><label>Confirmar senha</label><input id="u6" type="password"><div class="ck"><input type="checkbox" id="u7"><span class="mu">Concordo com os Termos de Uso e Política de Privacidade.</span></div><button class="btn" onclick="acc()">Continuar</button><p class="c lk" onclick="S.ob=-1;R()">Já tenho conta</p></div>`;
 if(s==2)return`<div class="ob">${B}${D}${L}<h1>Escolha sua área de atuação</h1><p class="c">Isso ajuda a personalizar a agenda.</p>${CAT.map((c,i)=>`<div class="cd li ${S.cat==i?'sel':''}" style="margin-bottom:8px" onclick="S.cat=${i};S.icon='${c[2]}';R()"><span style="font-size:24px">${c[2]}</span><div><b>${c[0]}</b><div class="mu">${c[1]}</div></div></div>`).join('')}<button class="btn" onclick="S.ob=3;R()">Confirmar seleção</button></div>`;
