@@ -253,6 +253,11 @@ const CATORD=['Aplicação','Manutenção','Extras','Geral'];
 function catInf(n){n=String(n||'');if(/\(Aplicação\)/i.test(n))return'Aplicação';if(/\(Manutenção\)/i.test(n))return'Manutenção';if(/\(Extras\)/i.test(n))return'Extras';return'Geral'}
 function catSvc(n){const v=SV[n];return(v&&v[2])||catInf(n)}
 function normSvc(x){if(!x)return null;const n=x[0];if(!n)return null;let p,d,c;if(Array.isArray(x[1])){p=x[1][0];d=x[1][1];c=x[1][2]}else{p=x[1];d=x[2];c=x[3]}p=+p||0;d=+d||0;if(!(d>0))d=60;if(!c)c=catInf(n);return[n,[p,d,String(c)]]}
+/* serviços: aceita as 3 formas — array de entradas aninhadas [[nome,[p,d,c]],...],
+   array de entradas planas [[nome,p,d,c],...] e mapa {nome:[p,d,c]} — e devolve
+   sempre entradas. O Firestore rejeita arrays aninhados, por isso o envio usa
+   o mapa (ver cloudSec); na leitura, qualquer forma antiga continua valendo. */
+function svcEntries(svc){if(!svc)return[];if(Array.isArray(svc))return svc.filter(x=>x&&x[0]);if(typeof svc=='object')return Object.keys(svc).map(k=>[k,svc[k]]);return[]}
 function rebuildSV(){Object.keys(SV).forEach(x=>delete SV[x]);(S.svc||[]).forEach(x=>{const n=normSvc(x);if(n)SV[n[0]]=n[1]});S.svc=Object.entries(SV)}const CAT=[['Nail Design / Esmalteria','Unhas, manicure e pedicure','💅'],['Cabelos / Salão de Beleza','Corte, coloração e tratamentos','✂️'],['Estética','Facial e corporal','🪷'],['Sobrancelhas','Lash Designer','👁️'],['Barbearia','Corte, barba e estética masculina','💈'],['Massoterapia','Bem-estar','🪨'],['Tatuagem / Piercing','Arte corporal e estética','🖋️'],['Outros serviços','Diversos segmentos','🧰']];
 const COL=['#0f7b6c','#ec5f9d','#a78bfa','#3b82f6','#f5b301','#f97316','#222222','#4cbb17'];
 const ICO=['💅','✂️','💇‍♀️','🪷','👁️','💈','🖋️','💆','🏋️','🐾','💼'];
@@ -273,7 +278,7 @@ const sv=()=>{try{localStorage.setItem('zv3',JSON.stringify(S))}catch(e){}if((wi
    Sem conexão ou sem login Google, o app continua 100% local (localStorage 'zv3'). */
 const DEFAULT_FIREBASE_CONFIG={apiKey:'AIzaSyA0qAg-lZXmdLIS2SaCZjT3ETNRE_LOoKI',authDomain:'meu-estudio-dd7fb.firebaseapp.com',projectId:'meu-estudio-dd7fb',storageBucket:'meu-estudio-dd7fb.firebasestorage.app',messagingSenderId:'288871883816',appId:'1:288871883816:web:eb2348410e89b12776411d'};
 let DB=null,ACESSO_CACHE=null,PHOTOS_R={};
-let CLOUD={on:false,role:null,user:null,waiting:false,waitLocal:false,fromLogin:false,migrated:false,lastSync:0,err:'',pend:false};
+let CLOUD={on:false,role:null,user:null,waiting:false,waitLocal:false,fromLogin:false,migrated:false,lastSync:0,err:'',errSec:'',errMsg:'',pend:false};
 let LASTSYNC={},SEC_TS={},PHOTOS={},DIRTY={},SYNC_QUIET=false,SYNC_T=null,SYNC_UN=[],LAST_EDIT=0;
 try{const _cs=JSON.parse(localStorage.getItem('zv3sync')||'{}');LASTSYNC=_cs.s||{};SEC_TS=_cs.t||{};PHOTOS=_cs.p||{}}catch(e){}
 function fbSaveSync(){try{localStorage.setItem('zv3sync',JSON.stringify({s:LASTSYNC,t:SEC_TS,p:PHOTOS}))}catch(e){}}
@@ -299,7 +304,7 @@ function secHas(id,d){
     case 'estoque':return(d.pr||[]).length>0||(d.sm||[]).length>0;
     case 'equipe':return(d.eq||[]).length>0;
     case 'campanhas':return(d.cp||[]).length>0;
-    case 'servicos':return(d.svc||[]).length>0;
+    case 'servicos':return svcEntries(d.svc).length>0;
     case 'sistema':return(d.bl||[]).length>0;
     default:return Object.keys(d).length>0;
   }
@@ -313,7 +318,7 @@ function mergeSec(id,localSec,remoteSec,lastSec){
     case 'estoque':return{pr:mergeArr(L.pr,R.pr,P.pr),sm:mergeArr(L.sm,R.sm,P.sm)};
     case 'equipe':return{eq:mergeArr(L.eq,R.eq,P.eq)};
     case 'campanhas':return{cp:mergeArr(L.cp,R.cp,P.cp)};
-    case 'servicos':return{svc:mergeArr(L.svc,R.svc,P.svc)};
+    case 'servicos':return{svc:mergeArr(svcEntries(L.svc),svcEntries(R.svc),svcEntries(P.svc))};
     case 'sistema':return{bl:mergeArr(L.bl,R.bl,P.bl),nt:(canon(L.nt||null)!==canon(P.nt||null)?L.nt:(R.nt!==undefined?R.nt:L.nt))};
     default:return canon(L)!==canon(P)?L:R;
   }
@@ -325,6 +330,14 @@ function cloudSec(id,sec){
   if(id=='agenda'&&(sec.ap||[]).length){
     const ap=sec.ap.map(a=>{if(a.h&&a.h.length>10){const c=Object.assign({},a);c.h=a.h.slice(-10);return c}return a});
     out=Object.assign({},sec,{ap});
+  }
+  if(id=='servicos'){
+    /* envio como MAPA nome->[preço,duração,categoria]: arrays aninhados
+       ([nome,[p,d,c]]) são rejeitados pelo Firestore ("Nested arrays are
+       not supported") e travavam a sincronização para sempre. */
+    const map={};
+    svcEntries(sec.svc).forEach(x=>{const n=normSvc(x);if(n)map[n[0]]=n[1]});
+    out=Object.assign({},sec,{svc:map});
   }
   return cleanUndef(out);
 }
@@ -368,19 +381,21 @@ async function syncPush(){
   if(CLOUD.role!='owner'&&CLOUD.role!='member')return;
   const secs=buildSections();let any=false;
   for(const id in secs){
-    const sec=secs[id];if(!sec)continue;
-    const csec=cloudSec(id,sec);
-    const j=canon(csec);
-    if(LASTSYNC[id]===j){delete DIRTY[id];continue}
-    any=true;DIRTY[id]=1;syncDot();
-    let payload=csec;
+    const sec=secs[id];if(!sec){delete DIRTY[id];continue;}
     try{
-      const rsnap=await DB.collection('estado').doc(id).get();
-      if(rsnap.exists){const rd=rsnap.data();if(rd&&canon(stripTs(rd))!==LASTSYNC[id])payload=mergeSec(id,csec,stripTs(rd),lastSec(id))}
-    }catch(e){}
-    payload=cleanUndef(payload);
-    const pj=canon(payload),ts=Date.now();
-    DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},payload)).then(()=>{LASTSYNC[id]=pj;SEC_TS[id]=ts;delete DIRTY[id];CLOUD.lastSync=ts;CLOUD.err='';CLOUD.pend=Object.keys(DIRTY).length>0;fbSaveSync();syncDot();if(pj!==j){try{applySection(id,payload)}catch(e){}}}).catch(e=>{CLOUD.err='Falha ao sincronizar';syncDot();if(e&&e.code=='resource-exhausted')toast('Dados muito grandes para sincronizar neste aparelho')});
+      const csec=cloudSec(id,sec);
+      const j=canon(csec);
+      if(LASTSYNC[id]===j){delete DIRTY[id];continue}
+      any=true;DIRTY[id]=1;syncDot();
+      let payload=csec;
+      try{
+        const rsnap=await DB.collection('estado').doc(id).get();
+        if(rsnap.exists){const rd=rsnap.data();if(rd&&canon(stripTs(rd))!==LASTSYNC[id])payload=mergeSec(id,csec,stripTs(rd),lastSec(id))}
+      }catch(e){}
+      payload=cloudSec(id,payload);
+      const pj=canon(payload),ts=Date.now();
+      DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},payload)).then(()=>{LASTSYNC[id]=pj;SEC_TS[id]=ts;delete DIRTY[id];CLOUD.lastSync=ts;CLOUD.pend=Object.keys(DIRTY).length>0;if(!CLOUD.pend){CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';}fbSaveSync();syncDot();if(pj!==j){try{applySection(id,payload)}catch(e){}}}).catch(e=>{CLOUD.err='Falha ao sincronizar';setErrSec(id,e);syncDot();if(e&&e.code=='resource-exhausted')toast('Dados muito grandes para sincronizar neste aparelho')});
+    }catch(e){CLOUD.err='Falha ao sincronizar';setErrSec(id,e);syncDot()}
   }
   syncPhotos();
   if(!any)CLOUD.pend=false;
@@ -534,7 +549,7 @@ async function firstSync(){
         applySection(id,r);LASTSYNC[id]=canon(stripTs(r));SEC_TS[id]=rts;down.push(id);
       }else if(rHas&&has[id]){
         const csec=cloudSec(id,sec),localDirty=canon(csec)!==LASTSYNC[id];
-        if(localDirty){const merged=mergeSec(id,csec,r,lastSec(id)),ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},merged));LASTSYNC[id]=canon(merged);SEC_TS[id]=ts;up.push(id);won.push(id+' (aparelho)')}
+        if(localDirty){let merged=mergeSec(id,csec,r,lastSec(id));merged=cloudSec(id,merged);const ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},merged));LASTSYNC[id]=canon(merged);SEC_TS[id]=ts;up.push(id);won.push(id+' (aparelho)')}
         else if(lts>0&&rts>lts){applySection(id,r);LASTSYNC[id]=canon(stripTs(r));SEC_TS[id]=rts;down.push(id);won.push(id+' (nuvem)')}
         else{const ts=Date.now();await DB.collection('estado').doc(id).set(Object.assign({atualizadoEm:ts},csec));LASTSYNC[id]=canon(csec);SEC_TS[id]=ts;up.push(id);won.push(id+' (aparelho)')}
       }
@@ -569,7 +584,7 @@ function gLogout(){
   cloudOff();toast('Conta Google desconectada. Os dados continuam só neste aparelho.');R();
 }
 function cloudOff(){
-  cloudUn();CLOUD.on=false;CLOUD.role=null;CLOUD.user=null;CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.fromLogin=false;CLOUD.migrated=false;CLOUD.err='';CLOUD.pend=false;DIRTY={};
+  cloudUn();CLOUD.on=false;CLOUD.role=null;CLOUD.user=null;CLOUD.waiting=false;CLOUD.waitLocal=false;CLOUD.fromLogin=false;CLOUD.migrated=false;CLOUD.err='';CLOUD.errSec='';CLOUD.errMsg='';CLOUD.pend=false;DIRTY={};
   try{if(fbOK())firebase.auth().signOut()}catch(e){}
   syncDot();
 }
@@ -579,10 +594,12 @@ function syncDot(){
   e.className='sdot '+(!CLOUD.on?'':CLOUD.role=='waiting'?'wait':CLOUD.err?'err':pend?'pend':'on');
   e.title=!CLOUD.on?'Não sincronizado — dados só neste aparelho':CLOUD.role=='waiting'?'Aguardando liberação — nada está sincronizando':CLOUD.err?CLOUD.err:pend?'Sincronizando…':'Sincronizado';
 }
+/* guarda qual seção falhou e por quê, para mostrar ao tocar na bolinha */
+function setErrSec(id,e){CLOUD.errSec=id||'';const c=e&&e.code?String(e.code):'';const m=e&&e.message?String(e.message):(e?String(e):'');CLOUD.errMsg=(c?c:'')+(c&&m?' — ':'')+(m?m.slice(0,140):'')}
 function syncInfo(){
   if(!CLOUD.on)return toast('Não sincronizado — os dados ficam só neste aparelho. Conecte com o Google em Configurações.');
   if(CLOUD.role=='waiting')return toast('Aguardando liberação do dono do estúdio.');
-  if(CLOUD.err)return toast(CLOUD.err+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):''));
+  if(CLOUD.err)return toast(CLOUD.err+(CLOUD.err=='Falha ao sincronizar'&&CLOUD.errSec?' · '+CLOUD.errSec+(CLOUD.errMsg?' — '+CLOUD.errMsg:''):'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):''));
   toast('Sincronizado como '+(CLOUD.user&&CLOUD.user.email||'')+(CLOUD.lastSync?' · última sync '+new Date(CLOUD.lastSync).toLocaleTimeString('pt-BR'):'')+(Object.keys(DIRTY).length?' · enviando alterações…':''));
 }
 function WAIT(){const u=CLOUD.user||{};return`<div class="ob" style="text-align:center"><div class="logo" style="margin:40px auto 10px;width:64px;height:64px;font-size:30px">🪷</div><h1>Aguardando liberação</h1><p class="c">Você entrou com <b>${E(u.email||'')}</b>.<br>O dono do estúdio precisa aprovar seu acesso para sincronizar os dados.</p><p class="c mu">Enquanto isso, você pode continuar usando o app só neste aparelho.</p><button class="btn" onclick="CLOUD.waitLocal=true;R()">Continuar sem sincronizar</button><div style="height:8px"></div><button class="btn o" onclick="gLogout()">Sair da conta Google</button></div>`}
