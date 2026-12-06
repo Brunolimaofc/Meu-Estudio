@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Meu Estúdio</title><meta name="color-scheme" content="light dark"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu Estúdio"><meta name="theme-color" content="#f7f7f8">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Meu Estúdio</title><meta name="color-scheme" content="light dark"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu Estúdio"><meta name="theme-color" content="#073f36">
 <style>
 :root{--bg:#f1faf8;--cd:#fff;--tx:#0f1216;--mu:#868c95;--bd:#ececee;--pr:#0f7b6c;--on:#fff;--d2:#0f7b6c;--so:#e7f2f0;--dk:#0b5b57;--wr:#fbf1de;--wt:#946200;--rd:#fce8e6;--rt:#b3261e;--bl:#e8effc;--bt:#2457b5;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 :root[data-theme="dark"]{--bg:#050505;--cd:#121212;--tx:#f1f2f4;--mu:#8e8e93;--bd:#262626;--so:#1c1c1c;--wr:#322a14;--wt:#f0b955;--rd:#3a1d1b;--rt:#f19a93;--bl:#18253d;--bt:#8db8ff;color-scheme:dark}
@@ -166,6 +166,82 @@ nav a.on span{transform:scale(1.12)}
 .sw i.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 16%,transparent)}
 @media(orientation:landscape) and (max-height:540px){.top{padding:10px 18px 8px}}
 @media(prefers-reduced-motion:reduce){.sh,#t{animation:none}}
+/* ===== Reformulação visual 3 (2026-12-06): identidade editorial — teal profundo + dourado + serif ===== */
+:root{--bg:#f6f1e7;--gd:#c99a2e;--gd2:#a87b1d;--df:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+:root[data-theme="dark"]{--bg:#0a0f0e;--cd:#131b18;--tx:#f1f2f4;--mu:#9aa5a0;--bd:#26332d;--so:#1d2b25;--gd:#e0aa3e;--gd2:#c99a2e}
+body::before{background-image:var(--bgimg,none),radial-gradient(640px 420px at 88% -6%,color-mix(in srgb,var(--pr) 16%,transparent),transparent 70%),radial-gradient(520px 380px at -12% 34%,color-mix(in srgb,var(--gd) 14%,transparent),transparent 70%);background-size:cover,640px 420px,520px 380px;background-position:center bottom,88% -6%,-12% 34%}
+:root[data-theme="dark"] body::before{background-image:var(--bgimg,none),radial-gradient(640px 420px at 88% -6%,color-mix(in srgb,var(--pr) 10%,transparent),transparent 70%),radial-gradient(520px 380px at -12% 34%,color-mix(in srgb,var(--gd) 8%,transparent),transparent 70%)}
+h1{font-family:var(--df);letter-spacing:-.02em}
+.lk{font-weight:700}
+/* Barra superior: faixa sólida em gradiente teal profundo, título serif branco */
+.top{position:sticky;top:0;z-index:5;margin:0 -18px;padding:22px 18px 18px;background:linear-gradient(140deg,var(--dk) 0%,var(--pr) 58%,color-mix(in srgb,var(--pr) 76%,#fff) 100%);border-radius:0 0 28px 28px;box-shadow:0 14px 34px color-mix(in srgb,var(--pr) 38%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+.top .mu{color:rgba(255,255,255,.8);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.pt{font-family:var(--df);font-size:clamp(30px,7.5vw,36px);color:#fff;letter-spacing:-.02em}
+.top .logo{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.4);box-shadow:none}
+.top .bell{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff}
+.top .bell i{background:#e5484d}
+.top .sdot{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+:root[data-theme="dark"] .top{box-shadow:0 14px 34px rgba(0,0,0,.5)}
+/* Hero: cartão saturado em gradiente teal, texto branco, selo dourado, brilho decorativo */
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,var(--dk) 0%,var(--pr) 52%,color-mix(in srgb,var(--pr) 72%,#fff) 118%);color:rgba(255,255,255,.86);border:0;border-radius:28px;padding:26px 22px 26px;box-shadow:0 20px 44px color-mix(in srgb,var(--pr) 42%,transparent)}
+.hero::before{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 68%);pointer-events:none}
+.hero::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gd),transparent)}
+.hero small{color:var(--gd);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{font-family:var(--df);font-size:clamp(38px,10vw,50px);color:#fff;letter-spacing:-.02em;line-height:1.02}
+.hero b{color:#fff}
+.hero .mu{color:rgba(255,255,255,.78)}
+:root[data-theme="dark"] .hero{box-shadow:0 20px 44px rgba(0,0,0,.5)}
+/* Cartões de destaque: faixa superior teal, números serif em teal */
+.g2 .cd{border-top:4px solid var(--pr);padding:20px 16px}
+.g2 h2{font-family:var(--df);font-size:clamp(26px,7vw,34px);color:var(--pr);letter-spacing:-.02em}
+/* Títulos de seção: maiúsculas com filete dourado */
+main h3{font-size:13px;letter-spacing:.12em}
+main>h3::after{content:"";display:block;width:30px;height:3px;border-radius:3px;background:var(--gd);margin-top:6px}
+/* Cartões: cantos maiores, sombra mais presente */
+.cd{border-radius:24px;box-shadow:0 2px 6px rgba(15,18,22,.05),0 16px 36px rgba(15,18,22,.07)}
+/* Navegação inferior: barra sólida em gradiente teal, item ativo em pílula branca */
+nav{background:linear-gradient(135deg,var(--dk) 0%,var(--pr) 55%,color-mix(in srgb,var(--pr) 78%,#fff) 130%);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 44px color-mix(in srgb,var(--pr) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+nav::before{display:none}
+nav a{color:rgba(255,255,255,.75)}
+nav a.on{color:var(--dk);background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+:root[data-theme="dark"] nav{background:linear-gradient(135deg,var(--dk) 0%,var(--pr) 55%,color-mix(in srgb,var(--pr) 78%,#fff) 130%);border-color:rgba(255,255,255,.16);box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+:root[data-theme="dark"] nav::before{display:none}
+:root[data-theme="dark"] nav a.on{background:#fff;color:var(--dk);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+/* Botões: gradiente teal, cantos maiores, sombra forte */
+.btn{background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 88%,#fff),var(--pr) 55%,var(--dk));border-radius:18px;padding:16px;font-weight:700;letter-spacing:.01em;box-shadow:0 12px 26px color-mix(in srgb,var(--pr) 42%,transparent)}
+.btn.o{background:var(--cd);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
+.fab{width:60px;height:60px;font-size:34px;box-shadow:0 16px 34px color-mix(in srgb,var(--pr) 55%,transparent)}
+/* Timeline da agenda: trilho teal em gradiente, bolinha de status, horas em serif */
+.tl{gap:14px}
+.tt{width:56px;font-family:var(--df);font-size:15px;font-weight:700;color:var(--pr);padding-top:15px}
+.tc::before{left:-9px;width:3px;background:linear-gradient(var(--pr),color-mix(in srgb,var(--pr) 25%,transparent))}
+.ac{position:relative;border-radius:20px;box-shadow:0 2px 6px rgba(15,18,22,.05),0 14px 30px rgba(15,18,22,.08)}
+.ac::before{content:"";position:absolute;left:-13px;top:24px;width:11px;height:11px;border-radius:50%;background:var(--sc);border:2.5px solid var(--bg);box-shadow:0 0 0 2px var(--sc);z-index:1}
+.ap{border-radius:14px;background:color-mix(in srgb,var(--sc) 12%,var(--cd))}
+.per{background:linear-gradient(135deg,var(--dk),var(--pr));color:#fff;font-size:11px;letter-spacing:.12em;padding:7px 14px}
+.fr{background:color-mix(in srgb,var(--pr) 12%,var(--cd));border:1.5px dashed color-mix(in srgb,var(--pr) 45%,transparent);color:var(--pr);font-weight:700}
+/* Pílulas e etiquetas: ativo em gradiente teal, etiquetas em maiúsculas */
+.pill.on{background:linear-gradient(135deg,var(--pr),var(--dk));color:#fff;border-color:transparent;box-shadow:0 6px 16px color-mix(in srgb,var(--pr) 35%,transparent)}
+.tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+/* Dias do calendário: números serif, dia ativo em gradiente */
+.dy b{font-family:var(--df);font-size:20px}
+.dy.on{background:linear-gradient(135deg,var(--pr),var(--dk))}
+/* Formulários: cantos maiores, foco mais marcado */
+input,select,textarea{border-radius:18px}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--pr) 20%,transparent)}
+/* Login e desbloqueio: título serif, logo com anel, bolinhas douradas */
+.ob h1{font-size:38px}
+.ob .logo{width:64px;height:64px;font-size:30px;box-shadow:0 14px 30px color-mix(in srgb,var(--pr) 42%,transparent),0 0 0 3px color-mix(in srgb,var(--pr) 22%,transparent)}
+.dots i.on{background:var(--gd);width:24px}
+/* Modal: cantos maiores, alça dourada */
+.sh{border-radius:28px}
+@media(max-width:699px){.sh{border-radius:28px 28px 0 0}}
+.sh::before{background:var(--gd)}
+/* Botões de ícone: fundo tingido de teal */
+.ib{background:color-mix(in srgb,var(--pr) 10%,var(--cd));border-color:color-mix(in srgb,var(--pr) 30%,transparent)}
+/* Telas pequenas e paisagem: manter o hero legível */
+@media(max-width:340px){.pt{font-size:28px}.hero h1{font-size:32px}.hero{padding:20px 16px}}
+@media(orientation:landscape) and (max-height:540px){.top{padding:12px 18px 12px}.pt{font-size:26px}.hero h1{font-size:30px}.hero{padding:18px}}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -654,7 +730,7 @@ function oc(i){S.chat={p:WL[i].p,n:WL[i].n};R()}
 function CHT(){WM=[];return`<div style="padding-top:12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding-bottom:8px;z-index:2"><a class="lk" style="font-size:26px" onclick="S.chat=null;R()">‹</a><span class="av">${E(S.chat.n[0]||'?')}</span><div><b>${E(S.chat.n)}</b><div class="mu">${E(S.chat.p)}</div></div></div><div id="cm" style="min-height:50vh"></div><div style="position:sticky;bottom:0;display:flex;gap:8px;background:var(--bg);padding:8px 0 4px"><input id="ci" placeholder="Mensagem" style="margin:0" onkeydown="if(event.key=='Enter')snd()"><button class="btn" style="width:auto;padding:0 18px" onclick="snd()">➤</button></div>`}
 async function msgs(){if(!S.chat)return;const e=$('#cm');try{const r=await api('/messages?phone='+encodeURIComponent(S.chat.p));WM=r;if(e){const nb=e.dataset.n!=String(r.length);e.dataset.n=r.length;e.innerHTML=r.map(x=>`<div style="display:flex;justify-content:${x.me?'flex-end':'flex-start'}"><div style="max-width:80%;padding:8px 12px;border-radius:14px;margin:3px 0;background:${x.me?'var(--so)':'var(--cd)'};border:1px solid var(--bd);white-space:pre-wrap;word-break:break-word">${E(x.t)}<div class="mu" style="font-size:11px;text-align:right">${new Date(x.ts*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('')||'<p class="mu" style="text-align:center">Sem mensagens ainda. Diga olá 👋</p>';if(nb){const mm=$('main');mm.scrollTop=mm.scrollHeight}}}catch(x){if(e&&!WM.length)e.innerHTML='<p class="mu">Sem conexão com o WhatsApp. Configure em Gestão › Configurações › WhatsApp.</p>'}}
 async function snd(){const i=$('#ci'),t=i.value.trim();if(!t)return;i.value='';try{await api('/send',{method:'POST',body:JSON.stringify({phone:S.chat.p,text:t})});msgs()}catch(e){toast('Falha ao enviar. Verifique a conexão.');i.value=t}}
-function AT(){const t=S.theme||'auto',d=t=='auto'?(SD()?'dark':'light'):t;document.documentElement.dataset.theme=d;try{document.querySelector('meta[name=theme-color]').content=d=='dark'?'#050505':'#f1faf8'}catch(e){}try{window.Android&&Android.bar&&Android.bar(d=='dark')}catch(e){}}
+function AT(){const t=S.theme||'auto',d=t=='auto'?(SD()?'dark':'light'):t;document.documentElement.dataset.theme=d;try{document.querySelector('meta[name=theme-color]').content=d=='dark'?'#0a0f0e':'#f6f1e7'}catch(e){}try{window.Android&&Android.bar&&Android.bar(d=='dark')}catch(e){}}
 const LG=()=>S.logo?`<img src="${S.logo}">`:S.icon;
 const TH=c=>`<div class="cd"><b>Aparência</b><div class="pills">${[['auto','🌗 Automático'],['light','☀️ Claro'],['dark','🌙 Noturno']].map(x=>`<span class="pill ${(S.theme||'auto')==x[0]?'on':''}" onclick="setTheme('${x[0]}',event)">${x[1]}</span>`).join('')}</div>${c?`<b>Cor do app</b><div class="sw" style="align-items:center">${COL.map(k=>`<i style="background:${k}" class="${S.color==k?'on':''}" onclick="setCol('${k}')">${S.color==k?'✓':''}</i>`).join('')}<input type="color" value="${S.color}" onchange="setCol(this.value)" style="width:48px;height:40px;padding:2px;margin:0"></div>`:''}</div>`;
 function pickLogo(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256,s=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,z,z);S.logo=c.toDataURL('image/png');R();toast('Logo atualizada')};im.onerror=()=>toast('Imagem inválida');im.src=r.result};r.readAsDataURL(fl)};f.click()}
