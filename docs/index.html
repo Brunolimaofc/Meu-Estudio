@@ -315,24 +315,29 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 .g2 h2{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
 @media(max-width:480px){.g2 h2{font-size:20px}}
 @media(max-width:480px){.hero .row{flex-wrap:wrap}}
-/* ?v=16 — barra lateral maior, fixada na borda esquerda da tela (fora do conteúdo); no celular em retrato continua a pílula embaixo */
-@media(orientation:landscape),(min-width:1024px){
-#app[data-np] nav{position:fixed;left:14px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;padding:18px 10px;gap:12px;justify-content:center;width:auto}
-#app[data-np] nav a{flex:none;width:104px;min-width:0;padding:14px 4px;font-size:12px;gap:5px;border-radius:20px}
-#app[data-np] nav a span svg{width:27px;height:27px}
-#app[data-np] main{padding-left:max(32px,calc(146px - (100vw - var(--appw))/2))}
+/* ?v=17 — dock lateral grudado à esquerda (computador e tablet, retrato e paisagem), no estilo da barra de cima: só os cantos da direita arredondados; no celular, barra embaixo */
+.nvlogo{display:none}
+@media(min-width:1024px),(min-width:768px) and (min-height:600px){
+#app[data-np] nav{position:fixed;left:0;top:0;bottom:0;right:auto;width:132px;transform:none;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:26px 12px 20px;gap:10px;border:0;border-radius:0 28px 28px 0;box-shadow:14px 0 34px color-mix(in srgb,var(--pr) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.22);overflow-y:auto}
+#app[data-np] nav .nvlogo{display:grid;width:56px;height:56px;font-size:26px;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.4);box-shadow:none;margin:0 auto 8px;flex:none}
+#app[data-np] nav a{flex:none;width:auto;min-width:0;padding:12px 4px;font-size:12px;gap:5px;border-radius:18px}
+#app[data-np] nav a span svg{width:26px;height:26px}
+#app[data-np] nav a:first-of-type{margin-top:auto}
+#app[data-np] nav a:last-of-type{margin-bottom:auto}
+#app[data-np] main{padding-left:max(32px,calc(152px - max(0px,(100vw - var(--appw))/2)));padding-bottom:32px}
 #app[data-np] .fab{bottom:20px}
+:root[data-theme="dark"] #app[data-np] nav{box-shadow:14px 0 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)}
 }
-@media(orientation:landscape) and (max-height:540px){
-#app[data-np] nav{padding:12px 8px;gap:8px}
-#app[data-np] nav a{width:88px;padding:10px 4px;font-size:11px;gap:4px}
-#app[data-np] nav a span svg{width:24px;height:24px}
-#app[data-np] main{padding-bottom:24px;padding-left:max(18px,calc(126px - (100vw - var(--appw))/2))}
+@media(min-width:1024px) and (max-height:480px){
+#app[data-np] nav{padding:16px 10px 14px;gap:7px}
+#app[data-np] nav .nvlogo{width:44px;height:44px;font-size:21px}
+#app[data-np] nav a{padding:9px 4px;font-size:11px;gap:4px}
+#app[data-np] nav a span svg{width:22px;height:22px}
 }
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=16;
+const APP_V=17;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date(),TD=ds(T),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2});
@@ -873,7 +878,7 @@ function R(){clearInterval(WT);AT();CL();sv();
 const A=$('#app');if(S.lock&&LK&&S.ob>=5){A.innerHTML=LOCK();if(S.lock.t=='pat')PAT('pt',lkp);return}if(CLOUD.role=='waiting'&&!CLOUD.waitLocal){A.innerHTML=WAIT();return}if(S.ob<5){A.innerHTML=ONB();return}
 const sc=S.chat?CHT():{in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,wa:WAT,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
-const sy=($('main')||{}).scrollTop||0;A.dataset.np=S.chat?'x':S.nav.pos;A.innerHTML='<main>'+sc+'</main>'+(S.tab=='cl'?'<button class="btn fab" aria-label="Novo cliente" onclick="ncl()">+</button>':S.tab=='ag'&&!S.chat&&FW(S.day).length?'<button class="btn fab" aria-label="Novo agendamento" onclick="nap()">+</button>':'')+(S.chat?'':'<nav>'+NVL(nv).map(n=>`<a class="${(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge'))?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>');const mm=$('main');if(mm&&RT==S.tab&&!S.chat)mm.scrollTop=sy;RT=S.tab;PL();syncDot()}
+const sy=($('main')||{}).scrollTop||0;A.dataset.np=S.chat?'x':S.nav.pos;A.innerHTML='<main>'+sc+'</main>'+(S.tab=='cl'?'<button class="btn fab" aria-label="Novo cliente" onclick="ncl()">+</button>':S.tab=='ag'&&!S.chat&&FW(S.day).length?'<button class="btn fab" aria-label="Novo agendamento" onclick="nap()">+</button>':'')+(S.chat?'':'<nav><span class="nvlogo logo">'+LG()+'</span>'+NVL(nv).map(n=>`<a class="${(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge'))?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>');const mm=$('main');if(mm&&RT==S.tab&&!S.chat)mm.scrollTop=sy;RT=S.tab;PL();syncDot()}
 const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';
