@@ -85,7 +85,7 @@ textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--
 @media(orientation:landscape) and (max-height:540px){
 .fab{bottom:20px!important;right:18px!important}
 .top{padding:10px 0 8px}.pt{font-size:24px}.hero h1{font-size:28px}.sh{max-height:94%}}
-@media(max-width:340px){main{padding-left:12px;padding-right:12px}.pt{font-size:26px}.hero h1{font-size:30px}nav a{min-width:44px;font-size:10px}.g2{gap:8px}.g2 .cd{padding:14px 12px}}
+@media(max-width:340px){main{padding-left:12px;padding-right:12px}.pt{font-size:26px}.hero h1{font-size:30px}nav a{min-width:44px;font-size:10px}.g2{gap:8px}.g2 .cd{padding:14px 12px}.dy .dn,.dy .dm{font-size:10px}.dy b{font-size:15px}.ar{width:28px;height:28px;font-size:16px}}
 .ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--cd);color:var(--pr);display:grid;place-items:center;cursor:pointer;flex:none}
 .ar{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-size:18px;flex:none;cursor:pointer;padding:0}
 .dy .dn{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;font-weight:600}.dy .dm{display:block;font-size:11px;opacity:.7}.dy.on{box-shadow:0 8px 18px color-mix(in srgb,var(--pr) 38%,transparent)}.dy.on .dn,.dy.on .dm{opacity:.9}
@@ -329,10 +329,37 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 #app[data-np] nav a{padding:10px 4px;font-size:11px;gap:4px}
 #app[data-np] nav a span svg{width:24px;height:24px}
 }
+/* ?v=19 — sem corte: nada pode passar da borda direita em telas estreitas (zoom do navegador) */
+html,body{overflow-x:clip}
+main{overflow-x:clip}
+.top>div:first-child{min-width:0}
+.top .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top>.row{flex:none}
+.row>div:not(.row){min-width:0}
+.row>.btn{width:auto;flex:1;min-width:0}
+.wk{min-width:0}
+.dy{min-width:0}
+@media(max-width:340px){
+.top{margin:0 -12px}
+}
+@media(max-width:280px){
+.top{flex-wrap:wrap;padding:16px 12px 14px}
+.top>.row{margin-left:auto}
+.pt{font-size:20px}
+.top .logo,.top .bell{width:32px;height:32px}
+.dy .dn{font-size:8px}
+.dy .dm{display:none}
+.dy b{font-size:13px}
+.ar{width:18px;height:18px;font-size:12px}
+#cal{padding:6px 4px!important}
+.wk{gap:0}
+.g2{grid-template-columns:1fr}
+.cd.row{flex-wrap:wrap}
+}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=18;
+const APP_V=19;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date(),TD=ds(T),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2});
@@ -1232,7 +1259,7 @@ return HD('Agenda')+`<div class="row" style="align-items:flex-start;margin:0 0 1
 <div class="cd" id="cal" style="padding:10px 8px"><div class="cw">${S.cx?MG(sel):`<div style="display:flex;align-items:center;gap:4px"><button class="ar" onclick="S.day=ds(add(new Date(S.day+'T12:00'),-7));R()">‹</button><div class="wk" style="flex:1">${days.map(d=>`<div class="dy ${ds(d)==S.day?'on':''} ${S.rg&&ds(d)>=S.rg.a&&ds(d)<=S.rg.b?'rg':''}" data-d="${ds(d)}" onclick="dsel('${ds(d)}')"><span class="dn">${wd[d.getDay()]}</span><b>${d.getDate()}</b><span class="dm">${MMS[d.getMonth()].slice(0,3)}</span><span class="dot">${S.ap.some(a=>a.d==ds(d)&&!/Cancelado|Falta/.test(a.st))?'●':''}</span></div>`).join('')}</div><button class="ar" onclick="S.day=ds(add(new Date(S.day+'T12:00'),7));R()">›</button></div>`}</div></div>
 ${S.rg?`<div class="row cd" style="padding:10px 14px"><span>Período: <b>${fm(S.rg.a)} – ${fm(S.rg.b)}</b>${S.rg.o?' · toque no último dia':''}</span><a class="lk" onclick="S.rg=null;R()">Limpar</a></div>`:''}
 ${f!='Todos'?`<div class="row cd" style="padding:8px 14px"><span>Filtro: <b>${f}</b></span><a class="lk" onclick="S.flt='Todos';R()">Limpar</a></div>`:''}
-<div class="cd row" style="gap:12px"><span class="av" style="width:46px;height:46px;border-radius:12px">${ic(ICN.cal)}</span><div style="flex:1;min-width:0"><b style="font-size:17px">${live.length} agendamento${live.length==1?'':'s'}</b><div class="mu">${S.rg?fm(S.rg.a).slice(0,5)+' a '+fm(S.rg.b).slice(0,5):sel.getDate()+' de '+MMS[sel.getMonth()]}${first?' · '+first+'–'+t2s(last):''}</div></div><div style="text-align:right"><div class="mu">Total</div><b class="mny" style="color:var(--c-co);font-size:18px">${money(tot)}</b></div></div>
+<div class="cd row" style="gap:12px"><span class="av" style="width:46px;height:46px;border-radius:12px">${ic(ICN.cal)}</span><div style="flex:1 1 120px;min-width:0"><b style="font-size:17px">${live.length} agendamento${live.length==1?'':'s'}</b><div class="mu">${S.rg?fm(S.rg.a).slice(0,5)+' a '+fm(S.rg.b).slice(0,5):sel.getDate()+' de '+MMS[sel.getMonth()]}${first?' · '+first+'–'+t2s(last):''}</div></div><div style="text-align:right"><div class="mu">Total</div><b class="mny" style="color:var(--c-co);font-size:18px">${money(tot)}</b></div></div>
 ${S.rg?RNG(L):`<div class="agwrap">${FWH()}<div class="agmain">${TL(L,S.day)}</div></div>`}`}
 R();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)toast('Nova versão do app disponível — feche e abra de novo para atualizar')})})}).catch(()=>{});
