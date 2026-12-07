@@ -4,7 +4,7 @@
 :root[data-theme="dark"]{--bg:#050505;--cd:#121212;--tx:#f1f2f4;--mu:#8e8e93;--bd:#262626;--so:#1c1c1c;--wr:#322a14;--wt:#f0b955;--rd:#3a1d1b;--rt:#f19a93;--bl:#18253d;--bt:#8db8ff;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:15px/1.4 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
-#app{max-width:900px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+#app{max-width:900px;--appw:900px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
 main{flex:1;overflow-y:auto;padding:0 18px 100px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px}.top .mu{font-size:13px}.pt{margin:2px 0 0;font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1.1}
 .logo{width:40px;height:40px;border-radius:50%;background:var(--so);color:var(--pr);display:grid;place-items:center;font-size:19px;overflow:hidden;flex:none}.logo img,.ru img{width:100%;height:100%;object-fit:cover}
@@ -83,9 +83,6 @@ textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--
 @media(min-width:700px){.g2{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}#m,#m2{align-items:center}.sh{border-radius:24px;max-width:560px;max-height:88vh}}
 @media(min-width:700px) and (min-height:541px){#app[data-np=bottom] nav,#app[data-np=top] nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 28px))}}
 @media(orientation:landscape) and (max-height:540px){
-#app nav{left:10px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;flex-direction:column;padding:8px 6px;gap:6px}
-#app nav a{flex:none;width:56px;min-width:0;padding:8px 0}
-#app main{padding:0 18px 24px 84px!important}
 .fab{bottom:20px!important;right:18px!important}
 .top{padding:10px 0 8px}.pt{font-size:24px}.hero h1{font-size:28px}.sh{max-height:94%}}
 @media(max-width:340px){main{padding-left:12px;padding-right:12px}.pt{font-size:26px}.hero h1{font-size:30px}nav a{min-width:44px;font-size:10px}.g2{gap:8px}.g2 .cd{padding:14px 12px}}
@@ -254,7 +251,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 .agweek>.cd{margin-bottom:0}
 }
 @media(min-width:1024px){
-#app{max-width:1160px}
+#app{max-width:1160px;--appw:1160px}
 #app main{padding:0 32px 120px}
 .sh{max-width:640px}
 .agwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
@@ -294,7 +291,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 #app main{padding-bottom:96px}
 }
 @media(min-width:1400px){
-#app{max-width:1320px}
+#app{max-width:1320px;--appw:1320px}
 .agwrap{grid-template-columns:minmax(0,1fr) 380px}
 .agweek{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cfgrid,.ge2,.dgrid,.fi2{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -302,14 +299,14 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 .dgrid>.cd:last-child:nth-child(5){grid-column:span 2}
 }
 @media(min-width:1700px){
-#app{max-width:min(1680px,94vw)}
+#app{max-width:min(1680px,94vw);--appw:1680px}
 #app main{padding-bottom:140px}
 .agwrap{gap:20px}
 .dgrid,.ge2,.cfgrid,.fi2{gap:16px}
 .dgrid>.cd{min-height:230px}
 }
 @media(min-width:2200px){
-#app{max-width:min(2080px,94vw)}
+#app{max-width:min(2080px,94vw);--appw:2080px}
 .agwrap{grid-template-columns:minmax(0,1fr) 420px}
 .clgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -318,21 +315,24 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 .g2 h2{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
 @media(max-width:480px){.g2 h2{font-size:20px}}
 @media(max-width:480px){.hero .row{flex-wrap:wrap}}
-/* ?v=15 — barra lateral à esquerda em paisagem ou no computador; no celular em retrato continua a pílula embaixo */
+/* ?v=16 — barra lateral maior, fixada na borda esquerda da tela (fora do conteúdo); no celular em retrato continua a pílula embaixo */
 @media(orientation:landscape),(min-width:1024px){
-#app[data-np] nav{left:10px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;padding:8px 6px;gap:6px;justify-content:center;width:auto}
-#app[data-np] nav a{flex:none;width:56px;min-width:0;padding:10px 0}
-#app[data-np] main{padding-left:84px}
+#app[data-np] nav{position:fixed;left:14px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;padding:18px 10px;gap:12px;justify-content:center;width:auto}
+#app[data-np] nav a{flex:none;width:104px;min-width:0;padding:14px 4px;font-size:12px;gap:5px;border-radius:20px}
+#app[data-np] nav a span svg{width:27px;height:27px}
+#app[data-np] main{padding-left:max(32px,calc(146px - (100vw - var(--appw))/2))}
 #app[data-np] .fab{bottom:20px}
 }
 @media(orientation:landscape) and (max-height:540px){
-#app[data-np] nav{padding:6px 4px;gap:4px}
-#app[data-np] nav a{padding:7px 0}
+#app[data-np] nav{padding:12px 8px;gap:8px}
+#app[data-np] nav a{width:88px;padding:10px 4px;font-size:11px;gap:4px}
+#app[data-np] nav a span svg{width:24px;height:24px}
+#app[data-np] main{padding-bottom:24px;padding-left:max(18px,calc(126px - (100vw - var(--appw))/2))}
 }
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=15;
+const APP_V=16;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date(),TD=ds(T),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2});
