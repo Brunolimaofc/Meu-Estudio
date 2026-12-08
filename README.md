@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 21** — veja as novidades em [Novidades da versão 21](#novidades-da-versão-21).
+**Versão atual: 22** — veja as novidades em [Novidades da versão 22](#novidades-da-versão-22).
 
 ## Telas do app
 
@@ -15,6 +15,13 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 22
+- **Servidor de WhatsApp removido:** a configuração do servidor, o "Conectar número" (QR/código) e o chat do WhatsApp dentro do app foram removidos — esse recurso não será usado. O aviso manual continua como antes: o botão "Avisar" mostra a mensagem pré-programada e abre o WhatsApp da cliente (wa.me) com o texto pronto para enviar.
+- **Agenda com mais respiro:** o calendário da semana agora fica mais afastado do título da tela.
+- **Busca de cliente sem sumir atrás do teclado:** ao criar um novo agendamento e pesquisar a cliente, os resultados agora ficam visíveis enquanto o teclado está aberto.
+- **Cartão do agendamento colapsado:** na linha do tempo, o cartão mostra só hora, cliente e valor; uma setinha expande os detalhes (foto, selos, serviços, duração). O horário ao lado do cartão ficou mais compacto.
+- **Mensagem do "Avisar" com o tempo que falta:** novo marcador {falta} no modelo de lembrete — a mensagem já vem com o tempo que falta ("daqui a 2h30", "daqui a 30 minutos", "amanhã", "daqui a 2 dias"). Funciona também em modelos personalizados (basta incluir {falta} no texto).
 
 ## Novidades da versão 21
 - **Lembrete automático no WhatsApp removido:** o envio automático (véspera/manhã) foi retirado a pedido do estúdio — sem hospedagem, sem servidor ligado. O aviso manual continua como antes: o botão "Avisar" mostra a mensagem pré-programada e abre o WhatsApp da cliente (wa.me) com o texto pronto para enviar. A configuração do servidor e o chat do WhatsApp dentro do app continuam lá.
@@ -34,7 +41,7 @@ Prints da versão 20.
 
 ## O que tem
 Agenda em linha do tempo, clientes (foto, VIP, anamnese em PDF, ficha técnica com previsão de manutenção), serviços e campanhas (com arte para Stories), financeiro (caixa, a receber, despesas fixas que repetem todo mês e parceladas),
-estoque com dose por atendimento e histórico de movimentações, equipe e comissões, relatórios com período e exportação em PDF, lembrete pelo botão Avisar e comprovante por WhatsApp, alarmes de atendimento, tema claro/escuro, bloqueio por PIN ou padrão, sincronização na nuvem com login do Google e backup em arquivo.
+estoque com dose por atendimento e histórico de movimentações, equipe e comissões, relatórios com período e exportação em PDF, lembrete pelo botão Avisar (já com o tempo que falta) e comprovante por WhatsApp, alarmes de atendimento, tema claro/escuro, bloqueio por PIN ou padrão, sincronização na nuvem com login do Google e backup em arquivo.
 
 ## Estrutura
 - `docs/` – o app web (um único `index.html` + `manifest.webmanifest`, `sw.js` e ícones). É o que vai para o ar.
