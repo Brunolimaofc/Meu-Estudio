@@ -1,9 +1,13 @@
 # Meu Estúdio
 
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
-Funciona direto no navegador (web/PWA), sem servidor: os dados ficam no próprio aparelho.
+Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
+
+**Versão atual: 20** — veja as novidades em [Novidades da versão 20](#novidades-da-versão-20).
 
 ## Telas do app
+
+Prints da versão 20.
 
 | ![Boas-vindas](screenshots/01-boas-vindas.png)<br>**Boas-vindas** | ![Criar conta](screenshots/02-criar-conta.png)<br>**Criar conta** |
 |---|---|
@@ -12,9 +16,22 @@ Funciona direto no navegador (web/PWA), sem servidor: os dados ficam no próprio
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
 
+## Novidades da versão 20
+- **Arquivamento automático:** agendamentos concluídos, cancelados ou com falta há mais de 90 dias vão para um arquivo separado, para a agenda não estourar o limite da nuvem. Relatórios e histórico da cliente continuam funcionando. Também há um botão em Configurações para arquivar na hora.
+- **Despesa fixa de verdade:** a despesa marcada como fixa agora aparece todo mês, até ser excluída.
+- **Lembrete automático no WhatsApp:** com o servidor de WhatsApp conectado, o app avisa a cliente sozinho na véspera, na manhã do atendimento ou nos dois (opção em Configurações › WhatsApp).
+- **Alarmes corrigidos:** os avisos agora cobrem os próximos atendimentos sem deixar os do fim do mês de fora.
+- **Relatórios:** o faturamento passou a ser o valor dos atendimentos concluídos (antes era igual ao recebido), e o ticket médio e o lucro acompanham.
+- **Mais rápido no celular:** o app só grava os dados quando eles mudam, com uma pequena espera, em vez de gravar tudo a cada toque.
+- **Previsão de manutenção:** a data de retorno anotada na ficha técnica da cliente agora aparece no "Precisam de atenção" da Início, e a ficha aparece dentro do agendamento.
+- **Clientes:** a lista mostra 50 por vez (botão "Ver mais") e a busca também acha pelo telefone.
+- **Estoque:** nova lista de movimentações (entradas e saídas) dentro da tela de Estoque.
+- **Gestão mais limpa:** os atalhos de Pacotes e da Página de agendamento (que não existiam de verdade) foram removidos.
+- **Valores sempre com 2 casas decimais.**
+
 ## O que tem
-Agenda em linha do tempo, clientes (foto, VIP, anamnese em PDF), serviços e campanhas (com arte para Stories), financeiro (caixa, a receber, despesas parceladas),
-estoque com dose por atendimento, equipe e comissões, relatórios com período e CSV, lembrete e comprovante por WhatsApp, tema claro/escuro, bloqueio por PIN ou padrão e backup em arquivo.
+Agenda em linha do tempo, clientes (foto, VIP, anamnese em PDF, ficha técnica com previsão de manutenção), serviços e campanhas (com arte para Stories), financeiro (caixa, a receber, despesas fixas que repetem todo mês e parceladas),
+estoque com dose por atendimento e histórico de movimentações, equipe e comissões, relatórios com período e exportação em PDF, lembrete automático e comprovante por WhatsApp, alarmes de atendimento, tema claro/escuro, bloqueio por PIN ou padrão, sincronização na nuvem com login do Google e backup em arquivo.
 
 ## Estrutura
 - `docs/` – o app web (um único `index.html` + `manifest.webmanifest`, `sw.js` e ícones). É o que vai para o ar.
@@ -38,8 +55,8 @@ Abra http://localhost:8080
 - iPhone (Safari): **Compartilhar > Adicionar à Tela de Início**.
 
 ## Dados e backup
-Tudo é guardado no navegador do aparelho (localStorage). Use **Configurações > Dados e backup > Exportar** com frequência.
-Limpar os dados do navegador apaga o app; o backup em arquivo restaura tudo (mesclar ou substituir).
+Os dados ficam guardados no navegador do aparelho (localStorage) e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos. Agendamentos antigos (concluídos, cancelados ou com falta há mais de 90 dias) são arquivados automaticamente para a agenda não crescer sem limite.
+Use **Configurações > Dados e backup > Exportar** com frequência. Limpar os dados do navegador apaga a cópia local; o backup em arquivo restaura tudo (mesclar ou substituir).
 
 ## Segurança
 Não envie para o GitHub chaves de assinatura (`.jks`), chaves da App Store (`.p8`) nem backups com dados de clientes.
