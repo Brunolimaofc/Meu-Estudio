@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 22** — veja as novidades em [Novidades da versão 22](#novidades-da-versão-22).
+**Versão atual: 23** — veja as novidades em [Novidades da versão 23](#novidades-da-versão-23).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 23
+- **Folga passada aparece como concluída:** na tela de Horários, a folga (bloqueio) cuja data já passou agora fica opaca, com o selo "Concluído" — fica claro que ela já finalizou. A folga de hoje e as futuras continuam com a aparência normal de ativas. A folga passada continua na lista e pode ser removida; nada é apagado automaticamente.
 
 ## Novidades da versão 22
 - **Servidor de WhatsApp removido:** a configuração do servidor, o "Conectar número" (QR/código) e o chat do WhatsApp dentro do app foram removidos — esse recurso não será usado. O aviso manual continua como antes: o botão "Avisar" mostra a mensagem pré-programada e abre o WhatsApp da cliente (wa.me) com o texto pronto para enviar.
