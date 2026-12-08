@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 20** — veja as novidades em [Novidades da versão 20](#novidades-da-versão-20).
+**Versão atual: 21** — veja as novidades em [Novidades da versão 21](#novidades-da-versão-21).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 21
+- **Lembrete automático no WhatsApp removido:** o envio automático (véspera/manhã) foi retirado a pedido do estúdio — sem hospedagem, sem servidor ligado. O aviso manual continua como antes: o botão "Avisar" mostra a mensagem pré-programada e abre o WhatsApp da cliente (wa.me) com o texto pronto para enviar. A configuração do servidor e o chat do WhatsApp dentro do app continuam lá.
 
 ## Novidades da versão 20
 - **Arquivamento automático:** agendamentos concluídos, cancelados ou com falta há mais de 90 dias vão para um arquivo separado, para a agenda não estourar o limite da nuvem. Relatórios e histórico da cliente continuam funcionando. Também há um botão em Configurações para arquivar na hora.
@@ -31,7 +34,7 @@ Prints da versão 20.
 
 ## O que tem
 Agenda em linha do tempo, clientes (foto, VIP, anamnese em PDF, ficha técnica com previsão de manutenção), serviços e campanhas (com arte para Stories), financeiro (caixa, a receber, despesas fixas que repetem todo mês e parceladas),
-estoque com dose por atendimento e histórico de movimentações, equipe e comissões, relatórios com período e exportação em PDF, lembrete automático e comprovante por WhatsApp, alarmes de atendimento, tema claro/escuro, bloqueio por PIN ou padrão, sincronização na nuvem com login do Google e backup em arquivo.
+estoque com dose por atendimento e histórico de movimentações, equipe e comissões, relatórios com período e exportação em PDF, lembrete pelo botão Avisar e comprovante por WhatsApp, alarmes de atendimento, tema claro/escuro, bloqueio por PIN ou padrão, sincronização na nuvem com login do Google e backup em arquivo.
 
 ## Estrutura
 - `docs/` – o app web (um único `index.html` + `manifest.webmanifest`, `sw.js` e ícones). É o que vai para o ar.
