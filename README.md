@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 25** — veja as novidades em [Novidades da versão 25](#novidades-da-versão-25).
+**Versão atual: 26** — veja as novidades em [Novidades da versão 26](#novidades-da-versão-26).
 
 ## Telas do app
 
@@ -15,6 +15,10 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 26
+- **Cores por categoria em Serviços e preços:** cada categoria agora tem sua cor — Aplicação em roxo (a cor do estúdio), Manutenção em verde, Extras em âmbar e Geral em azul — aplicada ao título da categoria e a uma borda colorida em cada serviço. Funciona no modo claro e no escuro. Uma categoria nova criada depois ganha uma cor automaticamente.
+- **Crédito do desenvolvedor:** no fim de Configurações, logo abaixo da versão, aparece "Desenvolvido por Bruno Lima".
 
 ## Novidades da versão 25
 - **Menu em vidro (Glass):** o menu de navegação agora pode ter estilo vidro fosco (fundo translúcido com desfoque). Ative ou desative em Configurações › Aparência › "Menu em vidro (Glass)". A escolha é a mesma em todos os aparelhos (sincroniza como a cor). Por padrão vem desligado, mantendo a barra em gradiente como antes.
