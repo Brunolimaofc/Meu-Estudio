@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 30** — veja as novidades em [Novidades da versão 30](#novidades-da-versão-30).
+**Versão atual: 31** — veja as novidades em [Novidades da versão 31](#novidades-da-versão-31).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 31
+- **Visão mensal da Agenda com os nomes das clientes:** no calendário mensal, cada dia mostra os nomes de quem tem agendamento (ordenados por horário, até 3 nomes por dia e "+N" quando há mais), com a cor do status de cada um. Cancelados e faltas não aparecem. Tocar num dia continua levando para aquele dia.
 
 ## Novidades da versão 30
 - **Correções de segurança da sincronização:** um aparelho novo (ou reinstalado) não apaga mais a configuração do estúdio na primeira sincronização — nome, telefone, endereço, chave Pix, cor e horários da nuvem passam a vencer sobre os dados de exemplo do aparelho novo. Se a leitura da nuvem falhar, o envio daquela seção é pulado em vez de gravar sem mesclar, e os envios agora rodam em fila (sem duas execuções ao mesmo tempo). Mudanças remotas que chegam durante um envio não são mais descartadas: a seção é revisitada quando o envio termina. O `nucleo` passa a usar o mesmo merge 3 vias das outras seções, e conflitos de edição simultânea ficam registrados (no histórico do agendamento, ou na lista de conflitos locais).
