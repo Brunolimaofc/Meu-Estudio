@@ -367,7 +367,7 @@ main{overflow-x:clip}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=33;
+const APP_V=34;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -590,6 +590,20 @@ function fbLoad(){
   return fbLoad.p;
 }
 fbLoad();
+/* v34 — reconexão automática: se o app abriu offline, o fbLoad() inicial
+   falhou e CLOUD.on ficou false; nada tentava de novo depois. tryReconnect()
+   reexecuta o fbLoad() (idempotente; zera fbLoad.p se falhar) para restaurar
+   a sessão Google já logada via onAuthStateChanged → cloudAuth (que liga
+   cloudListen() e firstSync()). Só restaura sessão existente: quem nunca
+   logou continua com a bolinha cinza e o botão "Entrar com Google".
+   A guarda tryReconnect.p evita tentativas simultâneas; o teste de
+   navigator.onLine evita tentar enquanto ainda offline (o intervalo de 20 s
+   tenta de novo quando a rede voltar). */
+function tryReconnect(){
+  if(CLOUD.on||tryReconnect.p)return;
+  if(navigator.onLine===false)return;
+  tryReconnect.p=fbLoad().then(()=>{tryReconnect.p=null;if(CLOUD.on)syncPush()}).catch(()=>{tryReconnect.p=null});
+}
 function buildSections(){
   const secs={
     nucleo:{name:S.name||'',user:{n:(S.user||{}).n||'',e:(S.user||{}).e||'',w:(S.user||{}).w||''},color:S.color,glass:S.glass?1:0,icon:S.icon,cat:S.cat,theme:S.theme||'auto',cfg:S.cfg||{},hr:S.hr||{},lb:S.lb||null},
@@ -956,9 +970,9 @@ function acessoRem(uid){
   const upd={};upd['membros.'+uid]=firebase.firestore.FieldValue.delete();
   DB.collection('meta').doc('acesso').update(upd).then(()=>toast('Acesso removido')).catch(()=>toast('Não foi possível remover'));
 }
-setInterval(()=>{if(CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')){scanDirty();if(Object.keys(DIRTY).length)syncPush()}},20000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CLOUD.on)syncPush()});
-window.addEventListener('online',()=>{if(CLOUD.on)syncPush()});
+setInterval(()=>{if(CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')){scanDirty();if(Object.keys(DIRTY).length)syncPush()}else if(!CLOUD.on)tryReconnect()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(CLOUD.on)syncPush();else tryReconnect()});
+window.addEventListener('online',()=>{if(CLOUD.on)syncPush();else tryReconnect()});
 /* ===== fim da sincronização na nuvem ===== */
 
 const cn=id=>(S.cl.find(c=>c.id==id)||{n:'Cliente'}).n;
@@ -1032,6 +1046,7 @@ const NOVIDADES={
 29:['Story da campanha com novo modelo (Modelo A): fundo em gradiente roxo forte com círculos, confetes e galhos decorativos, cartão branco com selo roxo do título, preço promocional gigante em roxo e selo amarelo "-N% OFF" calculado do desconto (só aparece quando há desconto); botão verde "Agende pelo WhatsApp" com ícone do WhatsApp.'],
 32:['Mês no calendário mensal: com o calendário aberto, o cabeçalho agora mostra o mês e o ano (ex.: "Dezembro 2026") em destaque, entre as setas. O deslize para mudar o mês continua funcionando.'],
 33:['O app não volta mais para o topo: quando a nuvem atualiza, quando você volta de outra tela ou quando o app recarrega (nova versão ou app fechado em segundo plano), você continua na mesma tela e na mesma posição da rolagem.'],
+34:['Reconexão automática com a nuvem: se o app abriu sem internet, agora ele reconecta sozinho quando a internet volta — sem precisar fechar e reabrir o app. A sessão do Google já logada é restaurada e a sincronização volta (bolinha verde) sozinha. Quem nunca entrou com o Google continua precisando tocar em "Entrar com Google" em Configurações.','Toque único no cartão do agendamento: tocar em qualquer lugar do cartão (nome, hora, valor ou setinha) agora abre o detalhe e os botões de ação ao mesmo tempo; tocar de novo fecha os dois. A setinha continua girando para indicar que o cartão está aberto.','Atualização com um toque: quando há uma versão nova do app, aparece um aviso com OK — ao tocar em OK, o app recarrega sozinho já na versão nova, sem precisar fechar e reabrir.'],
 31:['Visão mensal da Agenda com os nomes das clientes: no calendário mensal, cada dia mostra os nomes de quem tem agendamento (ordenados por horário, até 3 nomes por dia e "+N" quando há mais), com a cor do status de cada um. Cancelados e faltas não aparecem. Tocar num dia continua levando para aquele dia.'],
 30:['Correções de segurança da sincronização: um aparelho novo não apaga mais a configuração do estúdio (nome, telefone, endereço e Pix); restaurar um backup antigo agora mostra o que será apagado antes de confirmar; e a sincronização não perde mais edições quando a rede falha.','Pagamentos e comissões: agendamentos antigos com saldo voltam a aceitar pagamento, e a comissão agora é calculada sobre o valor recebido (só serviços), não sobre o total.','PIN e senha com proteção mais forte — a senha antiga continua valendo e é atualizada sozinha na próxima vez que você entrar.','Ajustes de detalhes: o seletor de hora não transforma mais 09:58 em 09:00, o "amanhã" do lembrete só aparece para amanhã de verdade, e o backup pode ser exportado sem os dados de saúde da anamnese.'],
 28:['Comprovante de atendimento em formato de nota de bobina: o botão "Comprovante" agora gera uma imagem de cupom térmico com borda serrilhada, logo, serviços, total, pagamento e carimbo de quitado — dá para compartilhar no WhatsApp ou copiar o texto.']
@@ -1576,11 +1591,10 @@ async function salIOS(L){const LN=LNP();if(!LN)return;try{const pr=await LN.chec
 function iosTest(sec){const LN=LNP();if(!LN)return;LN.requestPermissions().then(()=>LN.schedule({notifications:[{id:900000+sec,title:'Notificação de teste',body:'Tudo certo! Os avisos do Meu Estúdio vão aparecer assim.',schedule:{at:new Date(Date.now()+sec*1000)}}]})).catch(()=>{})}
 /* ===== agenda em linha do tempo (novo layout) ===== */
 const WDF=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],MMS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-function tga(id){AX[id]=!AX[id];const e=document.getElementById('ac'+id);if(e)e.classList.toggle('open',!!AX[id])}
-function tgx(id){CX[id]=!CX[id];const e=document.getElementById('cd'+id);if(e)e.classList.toggle('xp',!!CX[id])}
+function tg(id){const open=!(AX[id]&&CX[id]);AX[id]=open;CX[id]=open;const e=document.getElementById('ac'+id);if(e)e.classList.toggle('open',open);const c=document.getElementById('cd'+id);if(c)c.classList.toggle('xp',open)}
 function ACT2(a){const id=a.id,s=a.st,o=[],ab=/Pendente|Agendado|Confirmado/.test(s),op=ab||s=='Em andamento',fin=/Concluído|Cancelado|Falta/.test(s);if(s=='Pendente')o.push(AB('Confirmar',`st(${id},'Confirmado')`,'ok','p'));if(s=='Agendado'||s=='Confirmado')o.push(AB('Iniciar',`st(${id},'Em andamento')`,'play','p'));if(s=='Em andamento')o.push(AB('Concluir',`st(${id},'Concluído')`,'ok','p'));if(s=='Concluído')o.push(AB('Comprovante',`cmp(${id})`,'wa','p'));if(op)o.push(AB('Editar',`ed(${id})`,'edit'));if(ab||fin)o.push(AB('Remarcar',`rm(${id})`,'cal'));if(ab)o.push(AB(a.wa?'Avisado':a.waO?'Aviso aberto':'Avisar',`wam(${id})`,'wa',a.wa?'g':''));o.push(AB('Duplicar',`dup(${id})`,'copy'));o.push(AB('Detalhes',`det(${id})`,'info'));if(ab)o.push(AB('Falta',`st(${id},'Falta')`,'x'));if(op)o.push(AB('Cancelar',`del(${id})`,'x','d'));if(/Cancelado|Falta/.test(s))o.push(AB('Excluir',`exa(${id})`,'trash','d'));return o.join('')}
 function CARD(a){const c=S.cl.find(x=>x.id==a.c)||{},pf=S.eq.find(e=>e.id==a.pr),first=!allAp().some(x=>x.c==a.c&&x.id!=a.id&&(x.d+x.t)<(a.d+a.t)&&!/Cancelado|Falta/.test(x.st)),ts=new Date(a.d+'T'+a.t+':00').getTime();
-return`<div class="ac ap s-${SK(a.st)}${late(a)?' late':''}${CX[a.id]?' xp':''}" id="cd${a.id}" data-ts="${ts}" data-op="${/Agendado|Confirmado|Pendente/.test(a.st)?1:0}" onclick="tga(${a.id})"><div class="row" style="align-items:center;gap:10px"><b style="font-size:15px">${a.t}</b><b style="flex:1;min-width:0;color:var(--pr);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(c.n||'Cliente')}</b><span class="mny" style="color:var(--c-co);font-weight:700;white-space:nowrap">${money(a.p)}</span><span class="xar" onclick="event.stopPropagation();tgx(${a.id})">⌄</span></div><div class="det"><div class="row" style="align-items:flex-start;gap:12px;margin-top:12px"><span class="avw"><span class="av" style="width:44px;height:44px;border:2px solid var(--sc)">${pf?E(pf.n[0]):c.pic?`<img src="${c.pic}">`:E((c.n||'?')[0])}</span>${c.vip?'<span class="crn">👑</span>':''}</span><div style="flex:1;min-width:0">${first?'<div style="margin-bottom:6px"><span class="bdg">1ª VISITA</span></div>':''}<div class="mu" style="font-size:14px;margin:2px 0 6px">${E(a.sv)}${pf?' · '+E(pf.n):''}</div><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span class="tag tg">${a.st}</span><span class="mu">${hm(a.m)}</span>${RST(a)}</div></div></div></div><div class="acts2${AX[a.id]?' open':''}" id="ac${a.id}" onclick="event.stopPropagation()">${ACT2(a)}</div></div>`}
+return`<div class="ac ap s-${SK(a.st)}${late(a)?' late':''}${CX[a.id]?' xp':''}" id="cd${a.id}" data-ts="${ts}" data-op="${/Agendado|Confirmado|Pendente/.test(a.st)?1:0}" onclick="tg(${a.id})"><div class="row" style="align-items:center;gap:10px"><b style="font-size:15px">${a.t}</b><b style="flex:1;min-width:0;color:var(--pr);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(c.n||'Cliente')}</b><span class="mny" style="color:var(--c-co);font-weight:700;white-space:nowrap">${money(a.p)}</span><span class="xar">⌄</span></div><div class="det"><div class="row" style="align-items:flex-start;gap:12px;margin-top:12px"><span class="avw"><span class="av" style="width:44px;height:44px;border:2px solid var(--sc)">${pf?E(pf.n[0]):c.pic?`<img src="${c.pic}">`:E((c.n||'?')[0])}</span>${c.vip?'<span class="crn">👑</span>':''}</span><div style="flex:1;min-width:0">${first?'<div style="margin-bottom:6px"><span class="bdg">1ª VISITA</span></div>':''}<div class="mu" style="font-size:14px;margin:2px 0 6px">${E(a.sv)}${pf?' · '+E(pf.n):''}</div><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span class="tag tg">${a.st}</span><span class="mu">${hm(a.m)}</span>${RST(a)}</div></div></div></div><div class="acts2${AX[a.id]?' open':''}" id="ac${a.id}" onclick="event.stopPropagation()">${ACT2(a)}</div></div>`}
 function TL(L,d){const h=S.hr,W=FW(d),open=h.days.includes(new Date(d+'T12:00').getDay());if(!open&&!L.length)return'<p class="mu">Dia sem atendimento (fechado).</p>';let lo=open?tm(h.open):1440,hi=open?tm(h.close):0;L.forEach(a=>{lo=Math.min(lo,Math.floor(tm(a.t)/30)*30);hi=Math.max(hi,Math.ceil((tm(a.t)+a.m)/30)*30)});const by={};L.forEach(a=>{const b=Math.floor(tm(a.t)/30)*30;(by[b]=by[b]||[]).push(a)});let out='',per='',busy=0;
 for(let b=Math.floor(lo/30)*30;b<hi;b+=30){const ap=by[b]||[];let c='';if(ap.length){c=ap.map(CARD).join('');busy=Math.max(busy,...ap.map(a=>tm(a.t)+a.m))}else if(b>=busy){const w=W.find(x=>b+30>x[0]&&b<x[1]);if(w){const t=t2s(Math.max(b,w[0]));c=`<div class="fr" onclick="nap(0,'${t}')">Livre · toque para agendar às ${t}</div>`}}if(!c)continue;const p=b<720?'Manhã':b<1080?'Tarde':'Noite';if(p!=per){per=p;out+=`<div class="per">${p}</div>`}out+=`<div class="tl"><div class="tt${ap.length?' on':''}">${t2s(b)}</div><div class="tc">${c}</div></div>`}
 return out||'<p class="mu">Sem agendamentos neste dia.</p>'}
@@ -1604,5 +1618,6 @@ ${f!='Todos'?`<div class="row cd" style="padding:8px 14px"><span>Filtro: <b>${f}
 <div class="cd row" style="gap:12px;cursor:pointer" onclick="agPop()"><span class="av" style="width:46px;height:46px;border-radius:12px">${ic(ICN.cal)}</span><div style="flex:1 1 120px;min-width:0"><b style="font-size:17px">${live.length} agendamento${live.length==1?'':'s'}</b><div class="mu">${S.rg?fm(S.rg.a).slice(0,5)+' a '+fm(S.rg.b).slice(0,5):sel.getDate()+' de '+MMS[sel.getMonth()]}${first?' · '+first+'–'+t2s(last):''}</div></div><div style="text-align:right"><div class="mu">Total</div><b class="mny" style="color:var(--c-co);font-size:18px">${money(tot)}</b></div><span class="mu" style="font-size:20px;line-height:1;align-self:center">⌄</span></div>
 ${S.rg?RNG(L):`<div class="agwrap">${FWH()}<div class="agmain">${TL(L,S.day)}</div></div>`}`}
 try{R()}catch(e){bootErr(e)}try{arqOld()}catch(e){}WP.apply();setTimeout(verNov,900);
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)toast('Nova versão do app disponível — feche e abra de novo para atualizar')})})}).catch(()=>{});
+let UPD_SHOWN=false,UPD_TRY=0;function updAsk(){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível</h3><p class="mu">Uma versão nova do app já foi baixada. Toque em OK para recarregar e usar a versão nova.</p><button class="btn" style="margin-top:16px" onclick="location.reload()">OK</button>`)}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)setTimeout(updAsk,1500)})})}).catch(()=>{});
 </script></body></html>

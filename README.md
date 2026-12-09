@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 33** — veja as novidades em [Novidades da versão 33](#novidades-da-versão-33).
+**Versão atual: 34** — veja as novidades em [Novidades da versão 34](#novidades-da-versão-34).
 
 ## Telas do app
 
@@ -15,6 +15,11 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 34
+- **Reconexão automática com a nuvem:** se o app abriu sem internet, agora ele reconecta sozinho quando a internet volta — sem precisar fechar e reabrir o app. A sessão do Google já logada é restaurada e a sincronização volta (bolinha verde) sozinha. Quem nunca entrou com o Google continua precisando tocar em "Entrar com Google" em Configurações.
+- **Toque único no cartão do agendamento:** tocar em qualquer lugar do cartão (nome, hora, valor ou setinha) agora abre o detalhe e os botões de ação ao mesmo tempo; tocar de novo fecha os dois. A setinha continua girando para indicar que o cartão está aberto.
+- **Atualização com um toque:** quando há uma versão nova do app, aparece um aviso com OK — ao tocar em OK, o app recarrega sozinho já na versão nova, sem precisar fechar e reabrir.
 
 ## Novidades da versão 33
 - **O app não volta mais para o topo:** quando a nuvem atualiza, quando você volta de outra tela ou quando o app recarrega (nova versão ou app fechado em segundo plano), você continua na mesma tela e na mesma posição da rolagem.
