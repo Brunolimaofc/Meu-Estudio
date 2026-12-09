@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 31** — veja as novidades em [Novidades da versão 31](#novidades-da-versão-31).
+**Versão atual: 32** — veja as novidades em [Novidades da versão 32](#novidades-da-versão-32).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 32
+- **Mês no calendário mensal:** com o calendário aberto, o cabeçalho agora mostra o mês e o ano (ex.: "Dezembro 2026") em destaque, entre as setas. O deslize para mudar o mês continua funcionando.
 
 ## Novidades da versão 31
 - **Visão mensal da Agenda com os nomes das clientes:** no calendário mensal, cada dia mostra os nomes de quem tem agendamento (ordenados por horário, até 3 nomes por dia e "+N" quando há mais), com a cor do status de cada um. Cancelados e faltas não aparecem. Tocar num dia continua levando para aquele dia.
