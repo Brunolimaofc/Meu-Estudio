@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 27** — veja as novidades em [Novidades da versão 27](#novidades-da-versão-27).
+**Versão atual: 28** — veja as novidades em [Novidades da versão 28](#novidades-da-versão-28).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 28
+- **Comprovante de atendimento em formato de nota de bobina:** o botão "Comprovante" (em atendimentos Concluídos) agora gera uma imagem de cupom térmico — papel branco estreito com borda serrilhada em cima e embaixo, logo do estúdio em círculo com anel roxo, nome do estúdio e subtítulo "— NAIL DESIGN —", data e hora, cliente, serviços com preço alinhado à direita, produtos, total em destaque, forma de pagamento e valor pago, carimbo "★ QUITADO ★" quando não há saldo (ou "Saldo: R$ X" quando há), e "Obrigado pela preferência! / Até a próxima. Volte sempre! 💅" no final. A pré-visualização oferece "Compartilhar no WhatsApp" (compartilha a imagem; se o aparelho não suportar, baixa a imagem para anexar) e "Copiar texto" (o texto do comprovante, como alternativa). O envio fica registrado no histórico do atendimento.
 
 ## Novidades da versão 27
 - **Busca de clientes sem perder o foco:** ao pesquisar um cliente, a sincronização com a nuvem não tira mais o foco do campo de busca — o texto digitado e a posição do cursor são mantidos, e dá para continuar digitando sem interrupção.

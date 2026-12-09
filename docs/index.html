@@ -367,7 +367,7 @@ main{overflow-x:clip}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=27;
+const APP_V=28;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date(),TD=ds(T),add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -886,7 +886,8 @@ const NOVIDADES={
 24:['Popup da Agenda: toque na barra com o número de agendamentos do dia para ver todos numa janela.'],
 25:['Menu de navegação em vidro (Glass) — ative em Configurações › Aparência.','Fundo / papel de parede — escolha uma imagem em Configurações › Aparência.','Aviso de novidades — o app mostra o que mudou sempre que atualiza.'],
 26:['Cores por categoria em Serviços e preços: cada categoria (Aplicação, Manutenção, Extras, Geral) agora tem sua cor — no título da categoria e na borda de cada serviço. Categorias novas ganham uma cor automaticamente.','Crédito do desenvolvedor: no fim de Configurações, logo abaixo da versão, aparece "Desenvolvido por Bruno Lima".'],
-27:['Busca de clientes sem perder o foco: ao pesquisar um cliente, a sincronização com a nuvem não tira mais o foco do campo de busca — dá para continuar digitando sem interrupção.']
+27:['Busca de clientes sem perder o foco: ao pesquisar um cliente, a sincronização com a nuvem não tira mais o foco do campo de busca — dá para continuar digitando sem interrupção.'],
+28:['Comprovante de atendimento em formato de nota de bobina: o botão "Comprovante" agora gera uma imagem de cupom térmico com borda serrilhada, logo, serviços, total, pagamento e carimbo de quitado — dá para compartilhar no WhatsApp ou copiar o texto.']
 };
 const VER_KEY='zv3ver';
 function verNov(){let seen=0;try{seen=+localStorage.getItem(VER_KEY)||0}catch(e){};if(!seen){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}if(seen>=APP_V||S.ob<5)return;const vs=Object.keys(NOVIDADES).map(Number).filter(v=>v>seen&&v<=APP_V).sort((a,b)=>a-b);if(!vs.length){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){};const body=vs.map(v=>`<b style="display:block;margin:14px 0 4px">Versão ${v}</b>`+NOVIDADES[v].map(t=>`<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ ${E(t)}</div>`).join('')).join('');om(`<h3 style="margin-top:0">Novidades da versão ${APP_V}</h3><p class="mu" style="margin-top:0">O app foi atualizado. Veja o que mudou:</p>${body}<button class="btn" style="margin-top:16px" onclick="cm()">Fechar</button>`)}
@@ -1246,9 +1247,66 @@ function pyu(){pyC();const a=S.ap.find(x=>x.id==PY.id);$('#pyr').textContent=mon
 function pya(){pyC();const a=S.ap.find(x=>x.id==PY.id),r=Math.max(0,Math.round((bal(a)-pyS())*100)/100);PY.l.push({v:r||'',f:PF[0]});pyR()}
 function pyx(i){pyC();PY.l.splice(i,1);pyR()}
 function payo(id){pyC();const a=S.ap.find(x=>x.id==id),L=PY.l.map(x=>({v:Math.round(+x.v*100)/100,f:x.f})).filter(x=>x.v>0);if(!L.length)return toast('Informe um valor válido');const sum=Math.round(L.reduce((s,x)=>s+x.v,0)*100)/100;if(sum>bal(a)+.001)return toast('A soma passa do saldo ('+money(bal(a))+')');const tp=a.st=='Concluído'?'pag':'sinal',dd=ds(new Date());L.forEach(x=>{S.pg.push({id:uid(),ap:id,v:x.v,f:x.f,d:dd,tp});lg(a,(tp=='sinal'?'Sinal ':'Pagamento ')+money(x.v)+' ('+x.f+')')});notify('pag','Pagamento registrado',cn(a.c)+' · '+L.map(x=>money(x.v)+' '+x.f).join(' + ')+(bal(a)>0?' · saldo '+money(bal(a)):' · quitado'));PY=null;cm();R();toast('Pagamento registrado')}
+/* comprovante em bobina (cupom térmico) — v28 */
+let RCP=null;
+async function rcpCv(a){
+const W=600,PW=552,PX=24,TEETH=12,TOOTH=14,MONO="'Courier New',ui-monospace,Menlo,Consolas,monospace",SANS="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",PURPLE=S.color||'#a78bfa',PDK=MX(RG(S.color||'#a78bfa'),[0,0,0],.35),INK='#1c1c22',GRAY='#6b6b76';
+const cv=document.createElement('canvas');cv.width=W;const x=cv.getContext('2d');
+const c=S.cl.find(v=>v.id==a.c)||{},ps=S.pg.filter(v=>v.ap==a.id&&v.v>0),pg=paid(a.id),sl=bal(a),ph=(S.cfg||{}).ph||(S.user||{}).w||'',ad=[(S.cfg||{}).ad,(S.cfg||{}).ci].filter(Boolean).join(' - ');
+const PAD=40,CW=PW-2*PAD,L=PX+PAD,R=PX+PW-PAD,CX=W/2;
+const wrap=(t,font,mw)=>{x.font=font;const ws=String(t).split(' '),ls=[];let l='';for(const w of ws){const q=l?l+' '+w:w;if(x.measureText(q).width>mw&&l){ls.push(l);l=w}else l=q}if(l)ls.push(l);return ls};
+const itemLines=(name,price,font)=>{x.font=font;const pw=x.measureText(price).width,ls=wrap(name,font,CW-pw-14),out=[];ls.forEach((ln,i)=>{if(i<ls.length-1)out.push({t:ln,al:'l'});else{const nw=x.measureText(ln).width,gap=CW-nw-pw,dw=x.measureText('.').width;out.push({t:ln,dots:Math.max(2,Math.floor(gap/dw)),price,al:'i'})}});return out};
+const ops=[];let y=0;const gap=h=>{ops.push({h});y+=h};
+const addLine=t=>{wrap(t,'24px '+MONO,CW).forEach(l=>{ops.push({k:'line',t:l,h:30});y+=30})};
+ops.push({k:'logo',h:118});y+=118;gap(10);
+ops.push({k:'name',h:44});y+=44;gap(6);
+ops.push({k:'sub',h:26});y+=26;
+if(ph){gap(6);ops.push({k:'ph',h:28});y+=28}
+if(ad){wrap(ad,'22px '+SANS,CW).slice(0,2).forEach(t=>{ops.push({k:'ad',t,h:28});y+=28})}
+gap(14);ops.push({k:'dash',h:14});y+=14;gap(12);
+ops.push({k:'title',h:34});y+=34;gap(10);
+addLine('Data: '+fm(a.d)+' às '+a.t);
+addLine('Cliente: '+(c.n||'Cliente'));
+gap(10);ops.push({k:'dash',h:14});y+=14;gap(10);
+ITS(a).forEach(it=>{itemLines(it.n,money(it.p),'24px '+MONO).forEach(l=>{ops.push({k:'item',...l,h:30});y+=30})});
+(a.pd||[]).forEach(p=>{itemLines(p.n+' ×'+p.q,money(p.v),'24px '+MONO).forEach(l=>{ops.push({k:'item',...l,h:30});y+=30})});
+gap(10);ops.push({k:'dash',h:14});y+=14;gap(10);
+ops.push({k:'total',h:38});y+=38;gap(8);
+ps.forEach(p=>addLine(p.f+': '+money(p.v)));
+addLine('Valor pago: '+money(pg));
+gap(14);
+if(sl>0){ops.push({k:'saldo',h:40});y+=40}else{ops.push({k:'stamp',h:62});y+=62}
+gap(14);ops.push({k:'dash',h:14});y+=14;gap(12);
+ops.push({k:'th1',h:32});y+=32;
+ops.push({k:'th2',h:30});y+=30;gap(6);
+const TOP=20+TEETH,BOT=TEETH+20,H=TOP+y+BOT;cv.height=H;
+x.fillStyle='#e9e7f2';x.fillRect(0,0,W,H);
+const paper=()=>{x.beginPath();x.moveTo(PX,TOP);for(let px=PX;px<PX+PW;px+=TOOTH){x.lineTo(Math.min(px+TOOTH/2,PX+PW),TOP-TEETH);x.lineTo(Math.min(px+TOOTH,PX+PW),TOP)}x.lineTo(PX+PW,H-BOT);for(let px=PX+PW;px>PX;px-=TOOTH){x.lineTo(Math.max(px-TOOTH/2,PX),H-BOT+TEETH);x.lineTo(Math.max(px-TOOTH,PX),H-BOT)}x.closePath()};
+x.save();x.shadowColor='rgba(30,20,60,.25)';x.shadowBlur=18;x.shadowOffsetY=6;paper();x.fillStyle='#fff';x.fill();x.restore();
+paper();x.fillStyle='#fff';x.fill();
+let cy=TOP;
+const dash=yy=>{x.strokeStyle='#9a9aa5';x.lineWidth=2;x.setLineDash([8,7]);x.beginPath();x.moveTo(L,yy);x.lineTo(R,yy);x.stroke();x.setLineDash([])};
+for(const op of ops){
+if(op.k=='logo'){const r=52,ccy=cy+r;x.save();x.beginPath();x.arc(CX,ccy,r,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle=PURPLE;x.stroke();x.clip();let ok=false;if(S.logo){try{const im=await new Promise((o2,n2)=>{const i=new Image();i.onload=()=>o2(i);i.onerror=n2;i.src=S.logo});const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,CX-r,ccy-r,2*r,2*r);ok=true}catch(e){}}if(!ok){x.fillStyle=PDK;x.font='44px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText(S.icon||'✿',CX,ccy+2)}x.restore();x.textAlign='center';x.textBaseline='alphabetic'}
+else if(op.k=='name'){const nm=S.name||'Meu Estúdio';let fs=33;x.font='700 '+fs+'px '+SANS;while(x.measureText(nm).width>CW&&fs>22){fs-=2;x.font='700 '+fs+'px '+SANS}x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';x.fillText(nm,CX,cy+op.h/2+1)}
+else if(op.k=='sub'){x.fillStyle=PDK;x.font='700 20px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText('—  NAIL DESIGN  —',CX,cy+op.h/2)}
+else if(op.k=='ph'){x.fillStyle=GRAY;x.font='22px '+MONO;x.textAlign='center';x.textBaseline='middle';x.fillText(ph,CX,cy+op.h/2)}
+else if(op.k=='ad'){x.fillStyle=GRAY;x.font='22px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText(op.t,CX,cy+op.h/2)}
+else if(op.k=='dash'){dash(cy+op.h/2)}
+else if(op.k=='title'){x.fillStyle=INK;x.font='700 25px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText('COMPROVANTE DE ATENDIMENTO',CX,cy+op.h/2)}
+else if(op.k=='line'){x.fillStyle=INK;x.font='24px '+MONO;x.textAlign='left';x.textBaseline='middle';x.fillText(op.t,L,cy+op.h/2)}
+else if(op.k=='item'){x.font='24px '+MONO;x.textBaseline='middle';if(op.al=='l'){x.fillStyle=INK;x.textAlign='left';x.fillText(op.t,L,cy+op.h/2)}else{x.fillStyle=INK;x.textAlign='left';x.fillText(op.t,L,cy+op.h/2);x.fillStyle='#9a9aa5';x.fillText('.'.repeat(op.dots),L+x.measureText(op.t).width+2,cy+op.h/2);x.fillStyle=INK;x.textAlign='right';x.fillText(op.price,R,cy+op.h/2)}}
+else if(op.k=='total'){x.font='700 30px '+MONO;x.textBaseline='middle';x.fillStyle=INK;x.textAlign='left';x.fillText('TOTAL',L,cy+op.h/2);x.textAlign='right';x.fillText(money(a.p),R,cy+op.h/2)}
+else if(op.k=='saldo'){x.fillStyle=PDK;x.font='700 28px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText('Saldo: '+money(sl),CX,cy+op.h/2)}
+else if(op.k=='stamp'){const bw=250,bh=52,bx=CX-bw/2,by=cy+5;x.save();x.lineWidth=3;x.strokeStyle=PDK;x.setLineDash([7,5]);x.beginPath();x.roundRect(bx,by,bw,bh,10);x.stroke();x.setLineDash([]);x.fillStyle=PDK;x.font='700 30px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText('★ QUITADO ★',CX,by+bh/2+1);x.restore()}
+else if(op.k=='th1'){x.fillStyle=PDK;x.font='700 25px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText('Obrigado pela preferência!',CX,cy+op.h/2)}
+else if(op.k=='th2'){x.fillStyle=GRAY;x.font='24px '+SANS;x.textAlign='center';x.textBaseline='middle';x.fillText('Até a próxima. Volte sempre! 💅',CX,cy+op.h/2)}
+cy+=op.h}
+return cv}
 /* comprovante */
 function cmpT(a){const c=S.cl.find(x=>x.id==a.c)||{},ps=S.pg.filter(x=>x.ap==a.id&&x.v>0),L=[(S.name||'Meu Estúdio')+' – Comprovante de atendimento','','Cliente: '+(c.n||''),'Data: '+fm(a.d)+' às '+a.t,'','Serviços:'];ITS(a).forEach(i=>L.push('• '+i.n+' – '+money(i.p)));(a.pd||[]).forEach(p=>L.push('• Produto: '+p.n+' ×'+p.q+' – '+money(p.v)));L.push('','Total: '+money(a.p));if(ps.length){L.push('Forma de pagamento:');ps.forEach(p=>L.push('• '+p.f+': '+money(p.v)))}L.push('Pago: '+money(paid(a.id))+(bal(a)>0?' | Saldo: '+money(bal(a)):' | Quitado'),'','Obrigado pela preferência!');return L.join('\n')}
-function cmp(id){const a=S.ap.find(x=>x.id==id),c=S.cl.find(x=>x.id==a.c);if(!c||!c.ph){cp(cmpT(a),'Comprovante copiado (cliente sem WhatsApp)');return}a.cmp=Date.now();lg(a,'Comprovante enviado pelo WhatsApp');sv();window.open('https://wa.me/'+P(c.ph)+'?text='+encodeURIComponent(cmpT(a)),'_blank')}
+async function cmp(id){const a=S.ap.find(x=>x.id==id);if(!a)return;let cv;try{cv=await rcpCv(a)}catch(e){return toast('Não consegui gerar o comprovante')}RCP={cv,a};om(`<h3 style="margin-top:0">Comprovante</h3><img src="${cv.toDataURL('image/png')}" style="width:100%;border-radius:12px;border:1px solid var(--bd)"><button class="btn" style="margin-top:12px" onclick="cmpShare()">Compartilhar no WhatsApp</button><div style="height:8px"></div><button class="btn o" onclick="cp(cmpT(RCP.a),'Texto do comprovante copiado')">Copiar texto</button><div style="height:8px"></div><button class="btn o" onclick="cm()">Fechar</button>`)}
+async function cmpShare(){const a=RCP.a;let b;try{b=await new Promise((ok,no)=>RCP.cv.toBlob(v=>v?ok(v):no(new Error('nob')),'image/png'))}catch(e){return toast('Não consegui gerar o comprovante')}const done=m=>{a.cmp=Date.now();lg(a,'Comprovante enviado pelo WhatsApp');sv();cm();toast(m)};const f=new File([b],'comprovante-'+(a.d||'')+'.png',{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Comprovante de atendimento'});done('Comprovante enviado')}catch(e){if(e&&e.name!='AbortError')toast('Compartilhamento cancelado')}return}try{dlb('comprovante-'+(a.d||'')+'.png',new Uint8Array(await b.arrayBuffer()),'image/png');done('Imagem baixada — anexe no WhatsApp')}catch(e){toast('Não consegui baixar o comprovante')}}
 /* despesas parceladas */
 function dpa(){om(`<h3 style="margin-top:0">Nova despesa</h3><label>Descrição</label><input id="e1"><label>Valor total (R$)</label><input id="e2" type="number" step="0.01"><label>Data (1ª parcela)</label>${DI('e3',ds(new Date()))}<div class="ck"><input type="checkbox" id="e4"><span>Despesa fixa</span></div><div class="ck"><input type="checkbox" id="e5" onchange="$('#e6w').style.display=this.checked?'block':'none'"><span>Parcelada</span></div><div id="e6w" style="display:none"><label>Número de parcelas</label><input id="e6" type="number" min="2" max="48" value="2"></div><button class="btn" onclick="dpo()">Salvar</button>`)}
 function dpo(){const d=$('#e1').value.trim(),v=Math.round(+$('#e2').value*100)/100,dt=$('#e3').value,par=$('#e5').checked,pc=par?Math.floor(+$('#e6').value)||0:1;if(!d||!(v>0)||!dt)return toast('Informe descrição, valor e data');if(par&&(pc<2||pc>48))return toast('Informe de 2 a 48 parcelas');const g=uid(),base=Math.floor(v/pc*100)/100,[y,m,dy]=dt.split('-').map(Number);for(let i=0;i<pc;i++){const dim=new Date(y,m-1+i+1,0).getDate();S.dp.push({id:g+i,desc:pc>1?d+' ('+(i+1)+'/'+pc+')':d,v:i==pc-1?Math.round((v-base*(pc-1))*100)/100:base,d:ds(new Date(y,m-1+i,Math.min(dy,dim))),fx:$('#e4').checked,pc:pc>1?{i:i+1,n:pc,g}:undefined})}cm();R();toast(pc>1?pc+' parcelas lançadas':'Despesa registrada')}
