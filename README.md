@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 34** — veja as novidades em [Novidades da versão 34](#novidades-da-versão-34).
+**Versão atual: 35** — veja as novidades em [Novidades da versão 35](#novidades-da-versão-35).
 
 ## Telas do app
 
@@ -15,6 +15,11 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 35
+- **Status no cartão fechado:** agora dá para ver o status do agendamento (Agendado, Confirmado, Em andamento, Concluído, Cancelado, Falta ou Pendente) sem abrir o cartão. Quando o horário já passou e o atendimento ainda está aberto, o cartão mostra "Atrasado" em vermelho.
+- **Atendimento em andamento pisca em verde:** quando o atendimento começa, o cartão pulsa suavemente em verde, para você ver de longe que já começou.
+- **Atendimento esquecido aberto pisca em amarelo:** se o atendimento continua "Em andamento" depois do horário previsto de término, o cartão passa a pulsar suavemente em amarelo — o aviso aparece sozinho, sem precisar recarregar o app.
 
 ## Novidades da versão 34
 - **Reconexão automática com a nuvem:** se o app abriu sem internet, agora ele reconecta sozinho quando a internet volta — sem precisar fechar e reabrir o app. A sessão do Google já logada é restaurada e a sincronização volta (bolinha verde) sozinha. Quem nunca entrou com o Google continua precisando tocar em "Entrar com Google" em Configurações.
