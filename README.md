@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 28** — veja as novidades em [Novidades da versão 28](#novidades-da-versão-28).
+**Versão atual: 29** — veja as novidades em [Novidades da versão 29](#novidades-da-versão-29).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 29
+- **Novo modelo da Story da campanha (Modelo A):** a arte gerada em "Gerar story" agora tem fundo em gradiente roxo forte (#6d28d9 → #a78bfa) com círculos, confetes e galhos decorativos, logo do estúdio em círculo no topo, cartão branco central com o título da campanha num selo roxo, serviço, categoria, preço antigo riscado, preço promocional gigante em roxo e validade. O selo amarelo "-N% OFF" inclinado no canto do cartão é calculado do preço normal vs. o preço da campanha (ex.: de R$ 150 por R$ 130 = -13%) e só aparece quando há desconto. O botão "Agende pelo WhatsApp" ficou verde com o ícone do WhatsApp, e telefone e endereço continuam no rodapé quando preenchidos. Quando o conteúdo é longo (título, serviço ou destaque com 2 linhas), o desenho se compacta sozinho para caber tudo na imagem 1080×1920.
 
 ## Novidades da versão 28
 - **Comprovante de atendimento em formato de nota de bobina:** o botão "Comprovante" (em atendimentos Concluídos) agora gera uma imagem de cupom térmico — papel branco estreito com borda serrilhada em cima e embaixo, logo do estúdio em círculo com anel roxo, nome do estúdio e subtítulo "— NAIL DESIGN —", data e hora, cliente, serviços com preço alinhado à direita, produtos, total em destaque, forma de pagamento e valor pago, carimbo "★ QUITADO ★" quando não há saldo (ou "Saldo: R$ X" quando há), e "Obrigado pela preferência! / Até a próxima. Volte sempre! 💅" no final. A pré-visualização oferece "Compartilhar no WhatsApp" (compartilha a imagem; se o aparelho não suportar, baixa a imagem para anexar) e "Copiar texto" (o texto do comprovante, como alternativa). O envio fica registrado no histórico do atendimento.
