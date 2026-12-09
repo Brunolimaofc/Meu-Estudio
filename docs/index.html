@@ -265,10 +265,6 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 #app{max-width:1160px;--appw:1160px}
 #app main{padding:0 32px 120px}
 .sh{max-width:640px}
-.agwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-.agwrap>.cd{grid-column:2;grid-row:1}
-.agwrap>.agmain{grid-column:1;grid-row:1;min-width:0}
-.agwrap .pills{flex-wrap:wrap!important;overflow-x:visible!important}
 .agweek{grid-template-columns:repeat(3,minmax(0,1fr))}
 .in2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .cfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
@@ -286,10 +282,6 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 
 /* v13 — paisagem curta: agenda em 2 colunas e tudo mais compacto */
 @media(orientation:landscape) and (max-height:540px) and (min-width:768px){
-.agwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
-.agwrap>.cd{grid-column:2;grid-row:1}
-.agwrap>.agmain{grid-column:1;grid-row:1;min-width:0}
-.agwrap .pills{flex-wrap:wrap!important;overflow-x:visible!important}
 }
 @media(orientation:landscape) and (max-height:540px){
 .top{padding:8px 18px 8px}.pt{font-size:24px}.hero h1{font-size:28px}.hero{padding:16px}
@@ -303,7 +295,6 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 }
 @media(min-width:1400px){
 #app{max-width:1320px;--appw:1320px}
-.agwrap{grid-template-columns:minmax(0,1fr) 380px}
 .agweek{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cfgrid,.ge2,.dgrid,.fi2{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ge2>.cd:first-child{grid-column:span 2}
@@ -312,13 +303,11 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 @media(min-width:1700px){
 #app{max-width:min(1680px,94vw);--appw:1680px}
 #app main{padding-bottom:140px}
-.agwrap{gap:20px}
 .dgrid,.ge2,.cfgrid,.fi2{gap:16px}
 .dgrid>.cd{min-height:230px}
 }
 @media(min-width:2200px){
 #app{max-width:min(2080px,94vw);--appw:2080px}
-.agwrap{grid-template-columns:minmax(0,1fr) 420px}
 .clgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* ?v=15 — fontes iguais às do Financeiro: Sora nos títulos, Public Sans no corpo, IBM Plex Mono nos valores */
@@ -370,7 +359,7 @@ main{overflow-x:clip}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=36;
+const APP_V=37;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1051,6 +1040,7 @@ const NOVIDADES={
 33:['O app não volta mais para o topo: quando a nuvem atualiza, quando você volta de outra tela ou quando o app recarrega (nova versão ou app fechado em segundo plano), você continua na mesma tela e na mesma posição da rolagem.'],
 35:['Status no cartão fechado: agora dá para ver o status do agendamento (Agendado, Confirmado, Em andamento, Concluído, Cancelado, Falta ou Pendente) sem abrir o cartão. Quando o horário já passou e o atendimento ainda está aberto, o cartão mostra "Atrasado" em vermelho.','Atendimento em andamento pisca em verde: quando o atendimento começa, o cartão pulsa suavemente em verde, para você ver de longe que já começou.','Atendimento esquecido aberto pisca em amarelo: se o atendimento continua "Em andamento" depois do horário previsto de término, o cartão passa a pulsar suavemente em amarelo — o aviso aparece sozinho, sem precisar recarregar o app.'],
 36:['Status sem duplicar: ao abrir o cartão do agendamento, o status aparece uma só vez, no detalhe expandido — o chip pequeno do cartão fechado fica escondido enquanto ele está aberto.','Chip de status menor: o status no cartão fechado ficou menor e mais discreto, sem mudar o tamanho da tag de status do detalhe expandido.'],
+37:['Balão de horários livres removido: a Agenda não mostra mais o cartão de horários livres — os horários livres continuam aparecendo na linha do tempo (Livre · toque para agendar) e no seletor de horário ao criar ou remarcar.'],
 31:['Visão mensal da Agenda com os nomes das clientes: no calendário mensal, cada dia mostra os nomes de quem tem agendamento (ordenados por horário, até 3 nomes por dia e "+N" quando há mais), com a cor do status de cada um. Cancelados e faltas não aparecem. Tocar num dia continua levando para aquele dia.'],
 30:['Correções de segurança da sincronização: um aparelho novo não apaga mais a configuração do estúdio (nome, telefone, endereço e Pix); restaurar um backup antigo agora mostra o que será apagado antes de confirmar; e a sincronização não perde mais edições quando a rede falha.','Pagamentos e comissões: agendamentos antigos com saldo voltam a aceitar pagamento, e a comissão agora é calculada sobre o valor recebido (só serviços), não sobre o total.','PIN e senha com proteção mais forte — a senha antiga continua valendo e é atualizada sozinha na próxima vez que você entrar.','Ajustes de detalhes: o seletor de hora não transforma mais 09:58 em 09:00, o "amanhã" do lembrete só aparece para amanhã de verdade, e o backup pode ser exportado sem os dados de saúde da anamnese.'],
 28:['Comprovante de atendimento em formato de nota de bobina: o botão "Comprovante" agora gera uma imagem de cupom térmico com borda serrilhada, logo, serviços, total, pagamento e carimbo de quitado — dá para compartilhar no WhatsApp ou copiar o texto.']
@@ -1568,7 +1558,6 @@ function bi(d){return S.bl.filter(b=>b.d<=d&&d<=(b.d2||b.d)).map(b=>b.all?[0,144
 function HRS(){const h=S.hr,all=BT!='int',t0=ds(new Date());return`<div class="cd"><b>Funcionamento</b><div class="row"><div style="flex:1"><label>Abre</label>${TI('ho',h.open,{cb:"S.hr.open=$('#ho').value;hrs()"})}</div><div style="flex:1"><label>Fecha</label>${TI('hc',h.close,{cb:"S.hr.close=$('#hc').value;hrs()"})}</div></div><div class="pills">${wd.map((x,i)=>`<span class="pill ${h.days.includes(i)?'on':''}" onclick="tgd(${i})">${x}</span>`).join('')}</div></div><div class="cd"><b>Bloqueios</b><div class="pills" style="margin-top:8px">${[['int','Intervalo'],['fol','Folga'],['fer','Férias']].map(x=>`<span class="pill ${BT==x[0]?'on':''}" onclick="BT='${x[0]}';R()">${x[1]}</span>`).join('')}</div><label>${all?'Data inicial':'Data'}</label>${DI('b1',t0)}${all?`<label>Data final</label>${DI('b1e',t0)}`:`<div class="row"><div style="flex:1"><label>Das</label>${TI('b2','12:00')}</div><div style="flex:1"><label>Até</label>${TI('b3','13:00')}</div></div>`}<label>Motivo</label><input id="b4" placeholder="${BT=='fer'?'Férias':BT=='fol'?'Folga':'Almoço, reunião…'}"><button class="btn o" onclick="abl()">Adicionar bloqueio</button>${S.bl.slice().sort((a,b)=>a.d<b.d?-1:1).map(b=>{const past=(b.d2||b.d)<t0;return `<div class="li"${past?' style="opacity:.55"':''}><div style="flex:1"><b>${E(b.n||'Bloqueio')}</b>${past?' <span class="bdg" style="background:var(--mu);color:#fff">Concluído</span>':''}<div class="mu">${fm(b.d)}${b.d2&&b.d2!=b.d?' a '+fm(b.d2):''} · ${b.all?'dia inteiro':b.t1+'–'+b.t2}</div></div><a class="lk" onclick="dbl(${b.id})">Remover</a></div>`}).join('')}</div>`}
 function abl(){const d=$('#b1').value,k=BT,all=k!='int',d2=all?($('#b1e').value||d):d,n=$('#b4').value.trim()||(k=='fer'?'Férias':k=='fol'?'Folga':'Bloqueio');if(!d)return toast('Informe a data');if(d2<d)return toast('A data final deve ser depois da inicial');let t1='00:00',t2='23:59';if(!all){t1=$('#b2').value;t2=$('#b3').value;if(!t1||!t2||t2<=t1)return toast('Informe um intervalo válido')}
 const cl=S.ap.filter(a=>a.d>=d&&a.d<=d2&&!/Cancelado|Falta|Concluído/.test(a.st)&&(all||(tm(t1)<tm(a.t)+a.m&&tm(t2)>tm(a.t))));if(cl.length)return toast('Há '+cl.length+' agendamento(s) nesse período. Remarque antes.');const ov=S.bl.some(b=>{const b2=b.d2||b.d;if(d2<b.d||d>b2)return false;const a1=all?0:tm(t1),a2=all?1440:tm(t2),c1=b.all?0:tm(b.t1||'00:00'),c2=b.all?1440:tm(b.t2||'23:59');return a1<c2&&a2>c1});if(ov)return toast('Já existe um bloqueio nesse período');S.bl.push({id:uid(),d,d2:all?d2:undefined,t1,t2,n,k,all:all?1:undefined});R();toast('Bloqueio adicionado')}
-function FWH(){const W=FW(S.day),bk=S.bl.find(b=>b.all&&b.d<=S.day&&S.day<=(b.d2||b.d));return`<div class="cd" style="padding:12px 14px"><div class="row" style="margin-bottom:8px"><b>Horários livres</b><span class="mu">${fm(S.day).slice(0,5)}</span></div>${W.length?`<div class="pills" style="margin:0;flex-wrap:nowrap;overflow-x:auto">${W.map(x=>`<span class="pill" onclick="nap(0,'${t2s(x[0])}')">${t2s(x[0])} – ${t2s(x[1])} · ${hm(x[1]-x[0])}</span>`).join('')}</div>`:`<span class="mu">${bk?'Dia bloqueado: '+E(bk.n||'Bloqueio'):'Sem horários livres neste dia.'}</span>`}</div>`}
 /* mapa: escolher no app de mapas / receber link compartilhado */
 function mapp(){const q=[S.cfg.ad,S.cfg.ci,S.cfg.uf].filter(Boolean).join(', ');if(window.Android){window.open('geo:0,0?q='+encodeURIComponent(q||'estúdio'),'_blank');toast('No app de mapas, toque em Compartilhar e escolha Meu Estúdio')}else window.open(mapu()||'https://www.google.com/maps','_blank')}
 function mapv(){const ok=t=>{const m=String(t||'').match(/https?:\/\/\S+/);if(m&&/maps|goo\.gl|g\.co/.test(m[0])){S.cfg.map=m[0];R();toast('Localização salva')}else toast('O texto copiado não parece um link de mapa')};if(window.Android&&Android.paste)return ok(Android.paste());try{navigator.clipboard.readText().then(ok,()=>toast('Não foi possível ler a área de transferência'))}catch(e){toast('Cole o link no campo acima')}}
@@ -1620,7 +1609,7 @@ return HD('Agenda')+`<div class="row" style="align-items:flex-start;margin:12px 
 ${S.rg?`<div class="row cd" style="padding:10px 14px"><span>Período: <b>${fm(S.rg.a)} – ${fm(S.rg.b)}</b>${S.rg.o?' · toque no último dia':''}</span><a class="lk" onclick="S.rg=null;R()">Limpar</a></div>`:''}
 ${f!='Todos'?`<div class="row cd" style="padding:8px 14px"><span>Filtro: <b>${f}</b></span><a class="lk" onclick="S.flt='Todos';R()">Limpar</a></div>`:''}
 <div class="cd row" style="gap:12px;cursor:pointer" onclick="agPop()"><span class="av" style="width:46px;height:46px;border-radius:12px">${ic(ICN.cal)}</span><div style="flex:1 1 120px;min-width:0"><b style="font-size:17px">${live.length} agendamento${live.length==1?'':'s'}</b><div class="mu">${S.rg?fm(S.rg.a).slice(0,5)+' a '+fm(S.rg.b).slice(0,5):sel.getDate()+' de '+MMS[sel.getMonth()]}${first?' · '+first+'–'+t2s(last):''}</div></div><div style="text-align:right"><div class="mu">Total</div><b class="mny" style="color:var(--c-co);font-size:18px">${money(tot)}</b></div><span class="mu" style="font-size:20px;line-height:1;align-self:center">⌄</span></div>
-${S.rg?RNG(L):`<div class="agwrap">${FWH()}<div class="agmain">${TL(L,S.day)}</div></div>`}`}
+${S.rg?RNG(L):TL(L,S.day)}`}
 try{R()}catch(e){bootErr(e)}try{arqOld()}catch(e){}WP.apply();setTimeout(verNov,900);
 let UPD_SHOWN=false,UPD_TRY=0;function updAsk(){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível</h3><p class="mu">Uma versão nova do app já foi baixada. Toque em OK para recarregar e usar a versão nova.</p><button class="btn" style="margin-top:16px" onclick="location.reload()">OK</button>`)}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)setTimeout(updAsk,1500)})})}).catch(()=>{});
