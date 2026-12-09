@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 37** — veja as novidades em [Novidades da versão 37](#novidades-da-versão-37).
+**Versão atual: 38** — veja as novidades em [Novidades da versão 38](#novidades-da-versão-38).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 38
+- **Selo de status colorido no popup da Agenda:** ao tocar na barra de resumo do dia, cada agendamento mostra o selo com a cor do próprio status (Agendado, Confirmado, Pendente, Em andamento, Concluído, Cancelado ou Falta) — a mesma cor do chip do cartão e do calendário mensal.
 
 ## Novidades da versão 37
 - **Balão de horários livres removido:** a Agenda não mostra mais o cartão "Horários livres". Os horários livres continuam aparecendo na linha do tempo ("Livre · toque para agendar") e no seletor de horário ao criar ou remarcar um agendamento.
