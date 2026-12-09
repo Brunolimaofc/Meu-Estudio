@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 29** — veja as novidades em [Novidades da versão 29](#novidades-da-versão-29).
+**Versão atual: 30** — veja as novidades em [Novidades da versão 30](#novidades-da-versão-30).
 
 ## Telas do app
 
@@ -15,6 +15,18 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 30
+- **Correções de segurança da sincronização:** um aparelho novo (ou reinstalado) não apaga mais a configuração do estúdio na primeira sincronização — nome, telefone, endereço, chave Pix, cor e horários da nuvem passam a vencer sobre os dados de exemplo do aparelho novo. Se a leitura da nuvem falhar, o envio daquela seção é pulado em vez de gravar sem mesclar, e os envios agora rodam em fila (sem duas execuções ao mesmo tempo). Mudanças remotas que chegam durante um envio não são mais descartadas: a seção é revisitada quando o envio termina. O `nucleo` passa a usar o mesmo merge 3 vias das outras seções, e conflitos de edição simultânea ficam registrados (no histórico do agendamento, ou na lista de conflitos locais).
+- **Restaurar backup com "Substituir todos os dados" agora mostra a comparação antes de confirmar:** quantos clientes e agendamentos o backup tem vs. quantos existem hoje (na nuvem, quando disponível, ou neste aparelho) e quantos itens seriam apagados — com confirmação explícita. O import também valida as entradas (clientes precisam ter id e nome; agendamentos, id, data e hora) e recusa o arquivo quando a maioria é inválida.
+- **Agendamentos arquivados com saldo voltam a aceitar pagamento:** pagar, ver detalhes, avisar, mudar status e excluir agora funcionam também para agendamentos arquivados (mais de 90 dias).
+- **Serviço com ponto no nome não trava mais a sincronização:** o nome é recusado no cadastro (`. / # [ ]`) com aviso, e nomes inválidos vindos de backup não derrubam mais o envio da seção de serviços.
+- **PIN e senha com proteção mais forte:** a senha e o PIN passam a usar PBKDF2 (WebCrypto, 100 mil iterações, salt por aparelho). Quem já tem PIN/senha valida uma vez com o hash antigo e migra sozinho, sem precisar trocar nada.
+- **Comissão sobre o recebido:** a comissão do profissional agora é calculada sobre o valor efetivamente recebido, alocado proporcionalmente aos serviços (produtos não entram), em vez do valor total do atendimento.
+- **"Avisar" só marca como enviado depois da confirmação:** ao abrir o WhatsApp o agendamento fica como "Aviso aberto"; ao tocar de novo, o app pergunta se o lembrete já foi enviado antes de marcar como "Avisado".
+- **Campanha com preço acima do normal pede confirmação,** e preço negativo não é mais aceito no formulário de agendamento.
+- **Fotos de cliente:** quando os dois aparelhos têm fotos diferentes, vence a mais recente (por data); renomear um serviço agora atualiza também a lista de serviços da cliente.
+- **Ajustes de detalhes:** seletor de hora não transforma mais 09:58 em 09:00 (vira 10:00); o "amanhã" do lembrete compara a data em vez das horas decorridas; bloqueios sobrepostos são recusados; o texto de notificações só promete aviso com o app fechado quando há app nativo (no navegador, explica que funciona com o app aberto); o app recalcula o dia/mês ao voltar ao primeiro plano; a tela de notificações mostra quantos avisos ficaram fora do limite de agendamento; o backup pode ser exportado sem os dados de saúde da anamnese (com aviso na tela de backup); o PDF de relatório/anamnese não falha mais em silêncio; e a ocupação da agenda não erra mais em períodos maiores que 800 dias. Também foram removidos ~67 KB de imagem e código morto, e a busca de clientes e os cálculos do Financeiro ficaram mais rápidos.
 
 ## Novidades da versão 29
 - **Novo modelo da Story da campanha (Modelo A):** a arte gerada em "Gerar story" agora tem fundo em gradiente roxo forte (#6d28d9 → #a78bfa) com círculos, confetes e galhos decorativos, logo do estúdio em círculo no topo, cartão branco central com o título da campanha num selo roxo, serviço, categoria, preço antigo riscado, preço promocional gigante em roxo e validade. O selo amarelo "-N% OFF" inclinado no canto do cartão é calculado do preço normal vs. o preço da campanha (ex.: de R$ 150 por R$ 130 = -13%) e só aparece quando há desconto. O botão "Agende pelo WhatsApp" ficou verde com o ícone do WhatsApp, e telefone e endereço continuam no rodapé quando preenchidos. Quando o conteúdo é longo (título, serviço ou destaque com 2 linhas), o desenho se compacta sozinho para caber tudo na imagem 1080×1920.
