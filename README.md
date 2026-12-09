@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 32** — veja as novidades em [Novidades da versão 32](#novidades-da-versão-32).
+**Versão atual: 33** — veja as novidades em [Novidades da versão 33](#novidades-da-versão-33).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 33
+- **O app não volta mais para o topo:** quando a nuvem atualiza, quando você volta de outra tela ou quando o app recarrega (nova versão ou app fechado em segundo plano), você continua na mesma tela e na mesma posição da rolagem.
 
 ## Novidades da versão 32
 - **Mês no calendário mensal:** com o calendário aberto, o cabeçalho agora mostra o mês e o ano (ex.: "Dezembro 2026") em destaque, entre as setas. O deslize para mudar o mês continua funcionando.
