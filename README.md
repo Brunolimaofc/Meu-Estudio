@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 24** — veja as novidades em [Novidades da versão 24](#novidades-da-versão-24).
+**Versão atual: 25** — veja as novidades em [Novidades da versão 25](#novidades-da-versão-25).
 
 ## Telas do app
 
@@ -15,6 +15,11 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 25
+- **Menu em vidro (Glass):** o menu de navegação agora pode ter estilo vidro fosco (fundo translúcido com desfoque). Ative ou desative em Configurações › Aparência › "Menu em vidro (Glass)". A escolha é a mesma em todos os aparelhos (sincroniza como a cor). Por padrão vem desligado, mantendo a barra em gradiente como antes.
+- **Fundo / papel de parede:** em Configurações › Aparência, dá para definir um fundo com imagem da galeria do aparelho ou colando o link de uma imagem, e remover quando quiser. O fundo fica atrás do conteúdo com um véu da cor do tema por cima, para o texto continuar legível no claro e no escuro. Vale só para o aparelho onde foi definido (não sincroniza).
+- **Aviso de novidades:** quando o app atualiza, na primeira abertura aparece uma janela com a versão nova e o que mudou. Ela aparece só uma vez por atualização (por aparelho); depois de fechar, só volta na próxima versão.
 
 ## Novidades da versão 24
 - **Agendamentos do dia numa janela:** na Agenda, tocar na barra de resumo (quantidade de agendamentos e total) agora abre uma janela bonita com a lista daquele dia (ou do período selecionado): hora, cliente, serviço, valor e selo de status. Tocar num agendamento abre o detalhe dele. Tocar fora da janela (ou no botão "Fechar") fecha e volta à listagem normal. Nada mais mudou na Agenda.
