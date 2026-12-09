@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 35** — veja as novidades em [Novidades da versão 35](#novidades-da-versão-35).
+**Versão atual: 36** — veja as novidades em [Novidades da versão 36](#novidades-da-versão-36).
 
 ## Telas do app
 
@@ -15,6 +15,10 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 36
+- **Status sem duplicar:** ao abrir o cartão do agendamento, o status aparece uma só vez, no detalhe expandido — o chip pequeno do cartão fechado fica escondido enquanto ele está aberto.
+- **Chip de status menor:** o status no cartão fechado ficou menor e mais discreto, sem mudar o tamanho da tag de status do detalhe expandido.
 
 ## Novidades da versão 35
 - **Status no cartão fechado:** agora dá para ver o status do agendamento (Agendado, Confirmado, Em andamento, Concluído, Cancelado, Falta ou Pendente) sem abrir o cartão. Quando o horário já passou e o atendimento ainda está aberto, o cartão mostra "Atrasado" em vermelho.
