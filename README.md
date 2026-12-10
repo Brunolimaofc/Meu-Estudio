@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 53** — veja as novidades em [Novidades da versão 53](#novidades-da-versão-53).
+**Versão atual: 54** — veja as novidades em [Novidades da versão 54](#novidades-da-versão-54).
 
 ## Telas do app
 
@@ -15,6 +15,11 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 54
+- **Adicionar sinal depois:** esqueceu o sinal na hora de criar o agendamento? Agora dá para incluir depois — no detalhe do agendamento, toque em "Adicionar sinal", informe o valor e a forma de pagamento (Pix como padrão).
+- **Sinal adicionado depois entra como pago:** abate do restante e aparece no selo "Sinal R$ X" do cartão e no resumo do dia, igual ao sinal informado na criação.
+- **Sinal só antes de concluir:** o sinal só pode ser adicionado enquanto o atendimento não está Concluído; em agendamento Concluído o pagamento continua em "Registrar pagamento".
 
 ## Novidades da versão 53
 - **Menu do botão "+" renovado:** agora com "Lista de espera" e "Bloqueio", em visual novo com ícones e descrições.
