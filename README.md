@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 54** — veja as novidades em [Novidades da versão 54](#novidades-da-versão-54).
+**Versão atual: 55** — veja as novidades em [Novidades da versão 55](#novidades-da-versão-55).
 
 ## Telas do app
 
@@ -15,6 +15,11 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 55
+- **Adicionar sinal na edição:** agora dá para incluir o sinal ali mesmo, na seção Sinal do formulário de edição do agendamento — sem precisar abrir o detalhe.
+- **Sinal na hora, sem fechar o formulário:** informe o valor e a forma de pagamento (Pix como padrão) e toque em "Adicionar sinal": o "Sinal já pago" e o "Restante" atualizam na hora.
+- **Mesmas regras de antes:** valor negativo e valor maior que o saldo são recusados, e em agendamento Concluído o sinal não é oferecido — o pagamento continua em "Registrar pagamento".
 
 ## Novidades da versão 54
 - **Adicionar sinal depois:** esqueceu o sinal na hora de criar o agendamento? Agora dá para incluir depois — no detalhe do agendamento, toque em "Adicionar sinal", informe o valor e a forma de pagamento (Pix como padrão).
