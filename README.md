@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 41** — veja as novidades em [Novidades da versão 41](#novidades-da-versão-41).
+**Versão atual: 42** — veja as novidades em [Novidades da versão 42](#novidades-da-versão-42).
 
 ## Telas do app
 
@@ -15,6 +15,10 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 42
+- **Novo visual da tela da Agenda:** nome completo sem cortar, serviço visível no cartão fechado, hora só na lateral com a duração embaixo, rótulos de Tarde e Noite mais leves e linha "AGORA" marcando a hora atual.
+- **Linha "AGORA" só no dia de hoje:** aparece na posição da hora atual dentro da grade; em outros dias ela não aparece.
 
 ## Novidades da versão 41
 - **Novo visual da tela de Novo agendamento:** seções organizadas (Cliente, Serviços, Produtos usados, Data e horário, Lembrete), cartão do cliente com foto e telefone, horários livres como botões, atalhos de duração (30min, 1h, 1h30, 2h) e WhatsApp como chavinha, com o total sempre visível na barra fixa.

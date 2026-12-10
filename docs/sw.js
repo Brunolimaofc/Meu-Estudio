@@ -2,7 +2,7 @@
    Cache do shell versionado: a app abre mesmo sem rede e as atualizações
    chegam por nova versão do cache (o index.html continua network-first,
    então ?v=N sempre busca a versão nova quando há rede). */
-const CACHE = 'meu-estudio-v38';
+const CACHE = 'meu-estudio-v39';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
