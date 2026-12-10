@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 51** — veja as novidades em [Novidades da versão 51](#novidades-da-versão-51).
+**Versão atual: 52** — veja as novidades em [Novidades da versão 52](#novidades-da-versão-52).
 
 ## Telas do app
 
@@ -15,6 +15,11 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 52
+- **Agendamento com horário passado:** agora dá para criar um agendamento com horário que já passou — o app mostra um aviso e, ao tocar em "Sim", salva normalmente. O aviso só aparece quando o horário está no passado; horários futuros salvam como antes.
+- **Agendamento no passado pelo botão "+":** pressione e segure o botão "+" da Agenda para ver a opção "Agendamento no passado", que abre o formulário já permitindo escolher um horário passado.
+- **Lista de espera:** pressione e segure o botão "+" da Agenda e toque em "Lista de espera" para registrar alguém aguardando — o agendamento fica como Pendente, sem confirmar, até você tocar em "Confirmar".
 
 ## Novidades da versão 51
 - **Textos mais legíveis em todas as telas:** o link "Ver recebimentos" do Início virou um botão branco sobre o hero, e os textos cinza, os números coloridos e as etiquetas de status ficaram mais escuros no tema claro.
