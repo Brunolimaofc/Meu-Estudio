@@ -19,6 +19,8 @@ Prints da versão 20.
 ## Novidades da versão 42
 - **Novo visual da tela da Agenda:** nome completo sem cortar, serviço visível no cartão fechado, hora só na lateral com a duração embaixo, rótulos de Tarde e Noite mais leves e linha "AGORA" marcando a hora atual.
 - **Linha "AGORA" só no dia de hoje:** aparece na posição da hora atual dentro da grade; em outros dias ela não aparece.
+- **Novo visual da tela da Gestão:** faturamento do mês com comparação com o mês anterior, 4 números no topo (atendimentos, clientes, ticket médio, a receber), aviso "Precisa de atenção" com pendentes, retornos e estoque em falta, menu com ícones, desempenho do mês e os mesmos 6 gráficos.
+- **Nenhum dado foi removido da Gestão:** todos os números, gráficos, equipe e atalhos continuam iguais — só o visual mudou.
 
 ## Novidades da versão 41
 - **Novo visual da tela de Novo agendamento:** seções organizadas (Cliente, Serviços, Produtos usados, Data e horário, Lembrete), cartão do cliente com foto e telefone, horários livres como botões, atalhos de duração (30min, 1h, 1h30, 2h) e WhatsApp como chavinha, com o total sempre visível na barra fixa.
