@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 52** — veja as novidades em [Novidades da versão 52](#novidades-da-versão-52).
+**Versão atual: 53** — veja as novidades em [Novidades da versão 53](#novidades-da-versão-53).
 
 ## Telas do app
 
@@ -15,6 +15,11 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 53
+- **Menu do botão "+" renovado:** agora com "Lista de espera" e "Bloqueio", em visual novo com ícones e descrições.
+- **"Agendamento no passado" saiu do menu:** o formulário normal já identifica data ou hora passada e pergunta ao salvar, com "Sim" para continuar.
+- **"Bloqueio" no menu:** pressione e segure o botão "+" da Agenda e toque em "Bloqueio" para fechar um horário (Intervalo, Folga ou Férias), igual ao de Configurações — a Agenda inativa aqueles horários.
 
 ## Novidades da versão 52
 - **Agendamento com horário passado:** agora dá para criar um agendamento com horário que já passou — o app mostra um aviso e, ao tocar em "Sim", salva normalmente. O aviso só aparece quando o horário está no passado; horários futuros salvam como antes.
