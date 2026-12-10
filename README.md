@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 45** — veja as novidades em [Novidades da versão 45](#novidades-da-versão-45).
+**Versão atual: 46** — veja as novidades em [Novidades da versão 46](#novidades-da-versão-46).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 46
+- **Aviso de versão nova com o app aberto:** quando sair uma atualização enquanto você está usando o app, aparece um aviso com "Atualizar agora" ou "Depois" — não precisa mais fechar e abrir o app para saber que tem versão nova.
 
 ## Novidades da versão 45
 - **Saldo de hoje clicável:** toque no saldo do Início para abrir o Financeiro, onde os recebimentos de hoje aparecem no topo das Movimentações.

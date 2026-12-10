@@ -468,7 +468,7 @@ main{overflow-x:clip}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=45;
+const APP_V=46;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1155,6 +1155,7 @@ const NOVIDADES={
 41:['Novo visual da tela de Novo agendamento: seções organizadas (Cliente, Serviços, Produtos usados, Data e horário, Lembrete), cartão do cliente com foto e telefone, horários livres como botões, atalhos de duração (30min, 1h, 1h30, 2h) e WhatsApp como chavinha, com o total sempre visível na barra fixa.','Preço e duração continuam editáveis: os atalhos só preenchem os valores, e o seletor de horário completo continua disponível para qualquer horário.'],
 42:['Novo visual da tela da Agenda: nome completo sem cortar, serviço visível no cartão fechado, hora só na lateral com a duração embaixo, rótulos de Tarde e Noite mais leves e linha "AGORA" marcando a hora atual.','A linha "AGORA" só aparece no dia de hoje, na posição da hora atual; em outros dias ela não aparece.','Novo visual da tela da Gestão: faturamento do mês com comparação com o mês anterior, 4 números no topo, aviso "Precisa de atenção" com pendentes, retornos e estoque em falta, menu com ícones, desempenho do mês e os mesmos 6 gráficos.','Nenhum dado foi removido da Gestão: todos os números, gráficos, equipe e atalhos continuam iguais — só o visual mudou.'],
 45:['Saldo de hoje clicável: toque no saldo do Início para abrir o Financeiro, onde os recebimentos de hoje aparecem no topo das Movimentações.'],
+46:['Aviso de versão nova com o app aberto: quando sair uma atualização enquanto você está usando o app, aparece um aviso com "Atualizar agora" ou "Depois" — não precisa mais fechar e abrir o app para saber que tem versão nova.'],
 44:['Cada parte do aviso "Precisa de atenção" na Gestão agora leva à sua lista: toque em "para retorno" abre Clientes com o filtro "Para retornar" já aplicado, em "pendentes" abre a Agenda com os pendentes e em "em falta" abre o Estoque.'],
 43:['Novo visual da tela de Clientes: linhas compactas com foto, selo de status, telefone, serviço e último atendimento, botão rápido de WhatsApp na linha e filtro "Para retornar" com contador — toque na cliente para ver as ações (Mensagem, Agendar, Histórico, Editar, Anamnese, Inativar).','Resumo de clientes com "para retornar" e filtros de aniversariantes com contador.','Textos dourados e âmbar da Gestão mais legíveis: o dourado do topo agora é mais claro sobre o verde, os rótulos do faturamento ficaram brancos e o âmbar de aviso ficou mais escuro no tema claro.'],
 37:['Balão de horários livres removido: a Agenda não mostra mais o cartão de horários livres — os horários livres continuam aparecendo na linha do tempo (Livre · toque para agendar) e no seletor de horário ao criar ou remarcar.'],
@@ -1734,4 +1735,21 @@ ${S.rg?RNG(L):TL(L,S.day)}`}
 try{R()}catch(e){bootErr(e)}try{arqOld()}catch(e){}WP.apply();setTimeout(verNov,900);
 let UPD_SHOWN=false,UPD_TRY=0;function updAsk(){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível</h3><p class="mu">Uma versão nova do app já foi baixada. Toque em OK para recarregar e usar a versão nova.</p><button class="btn" style="margin-top:16px" onclick="location.reload()">OK</button>`)}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)setTimeout(updAsk,1500)})})}).catch(()=>{});
+/* v46 — aviso de versão nova com o app aberto: a cada 10 min, ao voltar o foco
+   para o app e ao voltar a internet, busca o index.html ao vivo (cache-busting)
+   e lê o APP_V dele. Se for maior que o APP_V rodando, mostra o modal com
+   "Atualizar agora" (recarrega) ou "Depois" (fecha e só avisa de novo na
+   próxima verificação ou se surgir versão ainda mais nova). Sem rede falha
+   em silêncio; nunca recarrega sozinho; não roda em loop (flag UPD_BUSY). */
+const UPD_INT=600000,UPD_KEY='zv3upd';
+let UPD_BUSY=false,UPD_DISMISSED=0,UPD_RETRY=false;
+try{UPD_DISMISSED=+localStorage.getItem(UPD_KEY)||0}catch(e){}
+function updShow(v){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(!UPD_RETRY){UPD_RETRY=true;setTimeout(()=>{UPD_RETRY=false;updShow(v)},60000)}return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível (v${v})</h3><p class="mu">Uma versão nova do app já está pronta. Toque em "Atualizar agora" para recarregar e usar a versão nova — ou em "Depois" para continuar usando esta versão por enquanto.</p><button class="btn" style="margin-top:16px" onclick="location.reload()">Atualizar agora</button><div style="height:8px"></div><button class="btn o" onclick="updLater(${v})">Depois</button>`)}
+function updLater(v){try{localStorage.setItem(UPD_KEY,String(v))}catch(e){}UPD_DISMISSED=v;UPD_SHOWN=false;cm()}
+async function chkVer(){if(UPD_BUSY)return;if(UPD_SHOWN){const _m=$('#m');if(!_m||_m.className!='on')UPD_SHOWN=false;else return}try{if(S.ob<5)return}catch(e){}UPD_BUSY=true;try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_V=(\d+)/);if(!m)return;const v=+m[1];if(v>APP_V&&v>UPD_DISMISSED)updShow(v)}catch(e){/* sem rede: falha em silêncio */}finally{UPD_BUSY=false}}
+setInterval(chkVer,UPD_INT);
+window.addEventListener('focus',()=>{if(!document.hidden)chkVer()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
+window.addEventListener('online',chkVer);
+setTimeout(chkVer,30000);
 </script></body></html>
