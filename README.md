@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 55** — veja as novidades em [Novidades da versão 55](#novidades-da-versão-55).
+**Versão atual: 56** — veja as novidades em [Novidades da versão 56](#novidades-da-versão-56).
 
 ## Telas do app
 
@@ -15,6 +15,12 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 56
+- **Sinal sempre ligado ao atendimento:** o sinal agora mostra a qual atendimento pertence — nas Movimentações do Financeiro aparece cliente, data do atendimento e serviço.
+- **"Registrar pagamento" não vira mais sinal:** o pagamento registrado no detalhe de um atendimento ainda não concluído entra como pagamento normal; só o botão "Adicionar sinal" cria um sinal.
+- **Sinal sem atendimento ou de atendimento arquivado aparece identificado:** nas Movimentações, em vez de só o nome da cliente, aparece "sem atendimento vinculado" ou "atendimento não encontrado" (e "(arquivado)" quando o atendimento foi arquivado).
+- **Sinais de outros dias no resumo do dia:** os sinais recebidos no dia para atendimentos de outros dias aparecem numa seção própria no resumo do dia, com o atendimento vinculado — toque para abrir o atendimento.
 
 ## Novidades da versão 55
 - **Adicionar sinal na edição:** agora dá para incluir o sinal ali mesmo, na seção Sinal do formulário de edição do agendamento — sem precisar abrir o detalhe.
