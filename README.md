@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 48** — veja as novidades em [Novidades da versão 48](#novidades-da-versão-48).
+**Versão atual: 49** — veja as novidades em [Novidades da versão 49](#novidades-da-versão-49).
 
 ## Telas do app
 
@@ -15,6 +15,10 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 49
+- **Barra de rolagem removida:** a barra cinza da direita não aparece mais em nenhuma tela nem nos modais — a rolagem continua funcionando normalmente com o toque, a roda do mouse e o teclado.
+- **Sinal no cartão da Agenda:** ao expandir um agendamento que tem sinal, aparece o selo "Sinal R$ X" ao lado do "Resta" — só quando houver sinal.
 
 ## Novidades da versão 48
 - **Editar a data do recebimento:** toque em um recebimento nas Movimentações do Financeiro para corrigir a data — os totais (Saldo de hoje, Recebido no mês e Recebido por forma) passam a usar a data corrigida. Data futura é recusada.
