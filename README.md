@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 50** — veja as novidades em [Novidades da versão 50](#novidades-da-versão-50).
+**Versão atual: 51** — veja as novidades em [Novidades da versão 51](#novidades-da-versão-51).
 
 ## Telas do app
 
@@ -15,6 +15,10 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 51
+- **Textos mais legíveis em todas as telas:** o link "Ver recebimentos" do Início virou um botão branco sobre o hero, e os textos cinza, os números coloridos e as etiquetas de status ficaram mais escuros no tema claro.
+- **Aviso de versão nova unificado:** o aviso agora já mostra o que mudou na versão nova, e ao tocar em "Atualizar agora" o app reinicia direto na versão nova, sem mostrar as novidades de novo.
 
 ## Novidades da versão 50
 - **Sinal no popup da Agenda:** ao tocar na barra de resumo do dia, cada agendamento que tem sinal mostra "Sinal R$ X" em letra pequena abaixo do serviço — só quando houver sinal.
