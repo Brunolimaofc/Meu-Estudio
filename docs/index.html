@@ -469,10 +469,10 @@ main{overflow-x:clip}
 .g2{grid-template-columns:1fr}
 .cd.row{flex-wrap:wrap}
 }
-</style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)cm()"></div><div id="t"></div>
+</style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=57;
+const APP_V=58;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1104,7 +1104,13 @@ const cn=id=>(S.cl.find(c=>c.id==id)||{n:'Cliente'}).n;
 let _ldCache=null;
 const LD=c=>{if(_ldCache&&_ldCache.has(c.id))return _ldCache.get(c.id);const L=allAp().filter(a=>a.c==c.id&&a.st=='Concluído').map(a=>a.d).sort();let r=null;if(L.length)r=Math.max(0,Math.floor((new Date(TD+'T12:00')-new Date(L[L.length-1]+'T12:00'))/864e5));if(_ldCache)_ldCache.set(c.id,r);return r};
 function toast(x){const t=$('#t');t.textContent=x;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',2200)}
-const om=h=>{const _o=$('#m'),_s=_o.className=='on'?((_o.querySelector('.sh')||{}).scrollTop||0):0;_o.innerHTML='<div class="sh">'+h+'</div>';_o.className='on';const _n=_o.querySelector('.sh');if(_n&&_s)_n.scrollTop=_s},cm=()=>$('#m').className='';
+window.__updV=null; /* v58: versão do modal de atualização aberto (null = modal comum, 0 = versão desconhecida) */
+const om=h=>{window.__updV=null;const _o=$('#m'),_s=_o.className=='on'?((_o.querySelector('.sh')||{}).scrollTop||0):0;_o.innerHTML='<div class="sh">'+h+'</div>';_o.className='on';const _n=_o.querySelector('.sh');if(_n&&_s)_n.scrollTop=_s},cm=()=>{window.__updV=null;$('#m').className=''};
+/* v58: tocar fora / botão voltar. Modal comum: só fecha, como sempre. Modal de
+   atualização: dispensa com snooze daquela versão (antigo "Depois", sem botão
+   visível); versão desconhecida: só fecha e UPD_SHOWN continua true, sem insistir
+   na mesma sessão pelo caminho do service worker. */
+function updOut(){const v=window.__updV;if(v===null||v===undefined){cm();return}window.__updV=null;if(v>0)updLater(v);else cm()}
 const go=t=>{S.imp=0;if(t=='ag'){S.day=ds(new Date());S.cx=0}if(S.tab!=t){NB.push(S.tab);if(NB.length>20)NB.shift()}S.tab=t;R()};
 const tm=t=>+t.slice(0,2)*60+ +t.slice(3),CF='Conflito com outro agendamento',PF=['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Outros'],mo=()=>TD.slice(0,7),fm=x=>x.split('-').reverse().join('/');
 function rsv(){Object.keys(SV).forEach(x=>delete SV[x])}
@@ -1190,6 +1196,7 @@ const NOVIDADES={
 53:['Menu do botão "+": agora com "Lista de espera" e "Bloqueio", em visual novo com ícones e descrições.','"Agendamento no passado" saiu do menu: o formulário normal já identifica data ou hora passada e pergunta ao salvar, com "Sim" para continuar.','"Bloqueio" no menu: pressione e segure o botão "+" e toque em "Bloqueio" para fechar um horário (Intervalo, Folga ou Férias), igual ao de Configurações — a Agenda inativa aqueles horários.'],
 54:['Adicionar sinal depois: esqueceu o sinal na hora de criar o agendamento? Agora dá para incluir depois — no detalhe do agendamento, toque em "Adicionar sinal", informe o valor e a forma de pagamento (Pix como padrão).','O sinal adicionado depois entra como pago, abate do restante e aparece no selo "Sinal R$ X" do cartão e no resumo do dia, igual ao sinal informado na criação.','O sinal só pode ser adicionado enquanto o atendimento não está Concluído; em agendamento Concluído o pagamento continua em "Registrar pagamento".'],
 56:['Sinal sempre ligado ao atendimento: o sinal agora mostra a qual atendimento pertence — nas Movimentações do Financeiro aparece cliente, data do atendimento e serviço.','"Registrar pagamento" não vira mais sinal: o pagamento registrado no detalhe de um atendimento ainda não concluído entra como pagamento normal; só o botão "Adicionar sinal" cria um sinal.','Sinal sem atendimento ou de atendimento arquivado agora aparece identificado nas Movimentações ("sem atendimento vinculado" ou "atendimento não encontrado"), em vez de só o nome da cliente.','No resumo do dia, os sinais recebidos no dia para atendimentos de outros dias aparecem numa seção própria, com o atendimento vinculado — toque para abrir o atendimento.'],
+58:['Atualização num botão só: quando sair uma versão nova, o aviso já mostra o que mudou e tem um botão só, "Atualizar" — ao tocar, o app reinicia direto na versão nova, sem um segundo aviso depois.'],
 57:['Sincronização mais segura: dois aparelhos editando ao mesmo tempo não perdem mais dados — o envio agora usa transação e o conflito resolvido pela nuvem não é mais desfeito.','Lista de espera sem double-booking: confirmar um pendente sobre um horário já ocupado é recusado, e o pendente não bloqueia mais o horário para outros agendamentos.','Botão "+" sempre visível na Agenda, mesmo no dia lotado — dá para criar lista de espera e bloqueio quando mais precisa.','Várias correções de validação e navegação: excluir agendamento arquivado, preço menor que o já pago, estorno ao marcar Falta, "Precisam de atenção" com os pendentes dos próximos dias e os cartões do Início abrindo a lista certa.'],
 55:['Adicionar sinal na edição: agora dá para incluir o sinal ali mesmo, na seção Sinal do formulário de edição do agendamento — sem precisar abrir o detalhe.','Na edição, informe o valor e a forma de pagamento (Pix como padrão) e toque em "Adicionar sinal": o "Sinal já pago" e o "Restante" atualizam na hora, sem fechar o formulário.','As mesmas regras de antes: valor negativo e valor maior que o saldo são recusados, e em agendamento Concluído o sinal não é oferecido — o pagamento continua em "Registrar pagamento".'],
 47:['Sinal no agendamento: ao criar um agendamento, informe o valor do sinal e a forma de pagamento — o restante aparece na hora, e o sinal já entra como pago no detalhe e no Financeiro.','Ao editar um agendamento, o sinal já pago aparece como informação, sem duplicar — novos pagamentos continuam em "Registrar pagamento" no detalhe.'],
@@ -1201,7 +1208,9 @@ const NOVIDADES={
 28:['Comprovante de atendimento em formato de nota de bobina: o botão "Comprovante" agora gera uma imagem de cupom térmico com borda serrilhada, logo, serviços, total, pagamento e carimbo de quitado — dá para compartilhar no WhatsApp ou copiar o texto.']
 };
 const VER_KEY='zv3ver';
-function verNov(){let seen=0;try{seen=+localStorage.getItem(VER_KEY)||0}catch(e){};if(!seen){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}if(seen>=APP_V||S.ob<5)return;const vs=Object.keys(NOVIDADES).map(Number).filter(v=>v>seen&&v<=APP_V).sort((a,b)=>a-b);if(!vs.length){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){};const body=vs.map(v=>`<b style="display:block;margin:14px 0 4px">Versão ${v}</b>`+NOVIDADES[v].map(t=>`<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ ${E(t)}</div>`).join('')).join('');om(`<h3 style="margin-top:0">Novidades da versão ${APP_V}</h3><p class="mu" style="margin-top:0">O app foi atualizado. Veja o que mudou:</p>${body}<button class="btn" style="margin-top:16px" onclick="cm()">Fechar</button>`)}
+/* v58: novidades só no modal de atualização (antes de atualizar). Pós-atualização
+   não há segundo modal: verNov apenas grava a versão vista em silêncio. */
+function verNov(){let seen=0;try{seen=+localStorage.getItem(VER_KEY)||0}catch(e){};if(!seen){try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}return}if(seen>=APP_V||S.ob<5)return;try{localStorage.setItem(VER_KEY,String(APP_V))}catch(e){}}
 let VT=null;
 function setTheme(t,e){if(t==S.theme)return;const go=()=>{S.theme=t;R()};if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return fade(go);if(VT)return fade(go);const x=e&&e.clientX||innerWidth/2,y=e&&e.clientY||innerHeight/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));try{const vt=document.startViewTransition(go);VT=vt;const done=()=>{if(VT===vt)VT=null};vt.finished.then(done).catch(done);vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:520,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})}catch(e){VT=null;fade(go)}}
 const NT={prox:'Atendimento próximo',fim:'Atendimento finalizado',ag:'Novo agendamento ou remarcação',can:'Cancelamento ou falta',pag:'Pagamento registrado',est:'Estoque baixo',ani:'Aniversário de cliente',atr:'Atendimento atrasado (a cada 2 min) ou em andamento sem conclusão (1 vez após o fim)'},NI={prox:'⏱',fim:'✓',ag:'+',can:'×',pag:'$',est:'!',ani:'★',atr:'!'};
@@ -1252,7 +1261,7 @@ let _posDone=false,_posT=null;
 function posSave(y,t){try{localStorage.setItem(POS_KEY,JSON.stringify({tab:t||S.tab,y:y||0,ts:Date.now()}))}catch(e){}}
 function posWatch(mm){if(!mm)return;const _t=S.tab;mm.addEventListener('scroll',()=>{const y=mm.scrollTop||0;clearTimeout(_posT);_posT=setTimeout(()=>posSave(y,_t),400)},{passive:true})}
 function posFlush(){const m=$('main');if(m)posSave(m.scrollTop||0)}
-window.__back=()=>{const m2=$('#m2');if(m2&&m2.className=='on'){cm2();return true}if($('#m').className=='on'){cm();return true}if(S.lock&&LK&&S.ob>=5)return false;if(S.ob<5){if(S.ob==-1){S.ob=0;R();return true}if(S.ob>0){S.ob--;R();return true}return false}if(S.cx&&S.tab=='ag'){S.cx=0;R();return true}if(NB.length){S.tab=NB.pop();R();return true}if(S.tab!='ag'){S.tab='ag';S.day=ds(new Date());S.cx=0;R();return true}return false};
+window.__back=()=>{const m2=$('#m2');if(m2&&m2.className=='on'){cm2();return true}if($('#m').className=='on'){updOut();return true}if(S.lock&&LK&&S.ob>=5)return false;if(S.ob<5){if(S.ob==-1){S.ob=0;R();return true}if(S.ob>0){S.ob--;R();return true}return false}if(S.cx&&S.tab=='ag'){S.cx=0;R();return true}if(NB.length){S.tab=NB.pop();R();return true}if(S.tab!='ag'){S.tab='ag';S.day=ds(new Date());S.cx=0;R();return true}return false};
 if(!window.Android){try{history.pushState({a:1},'');addEventListener('popstate',()=>{if(window.__back())history.pushState({a:1},'')})}catch(e){}}
 function DN(){return{pos:'bottom',order:['in','cl','ag','ge'],hide:[],lb:true}}
 const NVL=a=>S.nav.order.map(id=>a.find(x=>x[0]==id)).filter(x=>x&&(x[0]=='ge'||!S.nav.hide.includes(x[0])));
@@ -1795,25 +1804,29 @@ ${f!='Todos'?`<div class="row cd" style="padding:8px 14px"><span>Filtro: <b>${f}
 <div class="cd row" style="gap:12px;cursor:pointer" onclick="agPop()"><span class="av" style="width:46px;height:46px;border-radius:12px">${ic(ICN.cal)}</span><div style="flex:1 1 120px;min-width:0"><b style="font-size:17px">${live.length} agendamento${live.length==1?'':'s'}</b><div class="mu">${S.rg?fm(S.rg.a).slice(0,5)+' a '+fm(S.rg.b).slice(0,5):sel.getDate()+' de '+MMS[sel.getMonth()]}${first?' · '+first+'–'+t2s(last):''}</div></div><div style="text-align:right"><div class="mu">Total</div><b class="mny" style="color:var(--c-co);font-size:18px">${money(tot)}</b></div><span class="mu" style="font-size:20px;line-height:1;align-self:center">⌄</span></div>
 ${S.rg||f=='Faltas'?RNG(L):TL(L,S.day)}`}
 try{R()}catch(e){bootErr(e)}try{arqOld()}catch(e){}WP.apply();setTimeout(verNov,900);
-let UPD_SHOWN=false,UPD_TRY=0;function updAsk(){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível</h3><p class="mu">Uma versão nova do app já foi baixada. Toque em OK para recarregar e usar a versão nova.</p><button class="btn" style="margin-top:16px" onclick="updOk()">OK</button>`)}
+let UPD_SHOWN=false,UPD_TRY=0,UPD_ASK_BUSY=false;
+/* v58: caminho do service worker usa o MESMO modal único: busca a versão ao vivo
+   e as novidades (fetch + extNov) e mostra updShow (um botão "Atualizar"). Se o
+   fetch falhar, mostra o modal sem a lista, ainda com um botão só (updOk). Versão
+   já dispensada (snooze) ou não mais nova não reabre. Não abre sobre outro modal. */
+async function updAsk(){if(UPD_SHOWN||UPD_ASK_BUSY)return;const m=$('#m');if(m&&m.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}UPD_ASK_BUSY=true;let v=0,items=null;try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.text(),mm=t.match(/const APP_V=(\d+)/);if(mm){v=+mm[1];items=extNov(t,v)}}}catch(e){}UPD_ASK_BUSY=false;const m2=$('#m');if(m2&&m2.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}if(v>0){if(v<=APP_V||v<=UPD_DISMISSED)return;updShow(v,items);return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível</h3><p class="mu">Uma versão nova do app já foi baixada. Toque em Atualizar para reiniciar já na versão nova.</p><button class="btn" style="margin-top:16px" onclick="updOk()">Atualizar</button>`);window.__updV=0}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)setTimeout(updAsk,1500)})})}).catch(()=>{});
 /* v46 — aviso de versão nova com o app aberto: a cada 10 min, ao voltar o foco
    para o app e ao voltar a internet, busca o index.html ao vivo (cache-busting)
-   e lê o APP_V dele. Se for maior que o APP_V rodando, mostra o modal com
-   "Atualizar agora" (recarrega) ou "Depois" (fecha e só avisa de novo na
-   próxima verificação ou se surgir versão ainda mais nova). Sem rede falha
-   em silêncio; nunca recarrega sozinho; não roda em loop (flag UPD_BUSY).
-   v51 — mensagem unificada: o modal já lista as novidades da versão nova
-   (extraídas do NOVIDADES ao vivo por extNov; se falhar, mostra sem a lista)
-   e "Atualizar agora" grava zv3ver=v antes de recarregar, para o verNov()
-   não repetir as novidades depois. "Depois" continua adiando (zv3upd). */
+   e lê o APP_V dele. Se for maior que o APP_V rodando, mostra o modal. Sem rede
+   falha em silêncio; nunca recarrega sozinho; não roda em loop (flag UPD_BUSY).
+   v51 — o modal já lista as novidades da versão nova (extraídas do NOVIDADES ao
+   vivo por extNov; se falhar, mostra sem a lista).
+   v58 — botão único: o modal tem um botão só, "Atualizar", que grava zv3ver=v e
+   reinicia direto na versão nova, sem segundo modal depois (verNov silencioso).
+   Tocar fora / botão voltar dispensa com snooze (zv3upd), sem botão visível. */
 const UPD_INT=600000,UPD_KEY='zv3upd';
 let UPD_BUSY=false,UPD_DISMISSED=0,UPD_RETRY=false;
 try{UPD_DISMISSED=+localStorage.getItem(UPD_KEY)||0}catch(e){}
 function extNov(t,v){try{const L=t.split('\n');let ln=null;for(const x of L){if(new RegExp('^\\s*'+v+':\\s*\\[').test(x)){ln=x;break}}if(!ln)return null;const a=ln.indexOf('['),b=ln.lastIndexOf(']');if(a<0||b<=a)return null;const inner=ln.slice(a+1,b),out=[],re=/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g;let m;while((m=re.exec(inner))){const s=m[1]!==undefined?m[1]:m[2];out.push(s.replace(/\\(.)/g,'$1'))}return out.length?out:null}catch(e){return null}}
-function updNow(v){try{localStorage.setItem(VER_KEY,String(v))}catch(e){}location.reload()}
-async function updOk(){try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.text(),m=t.match(/const APP_V=(\d+)/);if(m){try{localStorage.setItem(VER_KEY,String(+m[1]))}catch(e){}}}}catch(e){}location.reload()}
-function updShow(v,items){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(!UPD_RETRY){UPD_RETRY=true;setTimeout(()=>{UPD_RETRY=false;updShow(v,items)},60000)}return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível (v${v})</h3><p class="mu">Uma versão nova do app já está pronta. Toque em "Atualizar agora" para recarregar e usar a versão nova — ou em "Depois" para continuar usando esta versão por enquanto.</p>${items&&items.length?'<div style="margin:6px 0 2px">'+items.map(t=>'<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ '+E(t)+'</div>').join('')+'</div>':''}<button class="btn" style="margin-top:16px" onclick="updNow(${v})">Atualizar agora</button><div style="height:8px"></div><button class="btn o" onclick="updLater(${v})">Depois</button>`)}
+function updNow(v){window.__updV=null;try{localStorage.setItem(VER_KEY,String(v))}catch(e){}location.reload()}
+async function updOk(){window.__updV=null;try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.text(),m=t.match(/const APP_V=(\d+)/);if(m){try{localStorage.setItem(VER_KEY,String(+m[1]))}catch(e){}}}}catch(e){}location.reload()}
+function updShow(v,items){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(!UPD_RETRY){UPD_RETRY=true;setTimeout(()=>{UPD_RETRY=false;updShow(v,items)},60000)}return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível (v${v})</h3><p class="mu">${items&&items.length?'Uma versão nova do app já está pronta. Veja o que mudou e toque em Atualizar para reiniciar já na versão nova.':'Uma versão nova do app já está pronta. Toque em Atualizar para reiniciar já na versão nova.'}</p>${items&&items.length?'<div style="margin:6px 0 2px">'+items.map(t=>'<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ '+E(t)+'</div>').join('')+'</div>':''}<button class="btn" style="margin-top:16px" onclick="updNow(${v})">Atualizar</button>`);window.__updV=v}
 function updLater(v){try{localStorage.setItem(UPD_KEY,String(v))}catch(e){}UPD_DISMISSED=v;UPD_SHOWN=false;cm()}
 async function chkVer(){if(UPD_BUSY)return;if(UPD_SHOWN){const _m=$('#m');if(!_m||_m.className!='on')UPD_SHOWN=false;else return}try{if(S.ob<5)return}catch(e){}UPD_BUSY=true;try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_V=(\d+)/);if(!m)return;const v=+m[1];if(v>APP_V&&v>UPD_DISMISSED)updShow(v,extNov(t,v))}catch(e){/* sem rede: falha em silêncio */}finally{UPD_BUSY=false}}
 setInterval(chkVer,UPD_INT);

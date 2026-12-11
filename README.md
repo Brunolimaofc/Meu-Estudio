@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 57** — veja as novidades em [Novidades da versão 57](#novidades-da-versão-57).
+**Versão atual: 58** — veja as novidades em [Novidades da versão 58](#novidades-da-versão-58).
 
 ## Telas do app
 
@@ -15,6 +15,9 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 58
+- **Atualização num botão só:** quando sair uma versão nova, o aviso já mostra o que mudou e tem um botão só, "Atualizar" — ao tocar, o app reinicia direto na versão nova, sem um segundo aviso depois. Tocar fora do aviso dispensa aquela versão.
 
 ## Novidades da versão 57
 - **Sincronização mais segura:** dois aparelhos editando ao mesmo tempo não perdem mais dados — o envio agora usa transação e o conflito resolvido pela nuvem não é mais desfeito.
