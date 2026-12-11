@@ -2,7 +2,8 @@
    Cache do shell versionado: a app abre mesmo sem rede e as atualizações
    chegam por nova versão do cache (o index.html continua network-first,
    então ?v=N sempre busca a versão nova quando há rede). */
-const CACHE = 'meu-estudio-v53';
+const APP_V = 57;
+const CACHE = 'meu-estudio-v' + APP_V; /* v57 R34 — nome do cache gerado a partir da versão */
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -13,6 +14,13 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      // v57 R34 — remove entradas index.html?v= antigas dentro do cache atual:
+      // a navegação é network-first e o fallback offline usa ./index.html sem
+      // query, então apagar as entradas ?v= é seguro.
+      .then(() => caches.open(CACHE))
+      .then(c => c.keys().then(reqs => Promise.all(
+        reqs.filter(r => r.url.includes('index.html?v=')).map(r => c.delete(r))
+      )))
       .then(() => self.clients.claim())
   );
 });

@@ -3,7 +3,7 @@
 App de agendamento e gestão para estúdios e profissionais autônomos (nail designer, cabelo, sobrancelha, barbearia etc.).
 Funciona direto no navegador (web/PWA), sem servidor próprio: os dados ficam no aparelho e, com login do Google, sincronizam na nuvem (Firebase) para ficarem iguais em todos os aparelhos.
 
-**Versão atual: 56** — veja as novidades em [Novidades da versão 56](#novidades-da-versão-56).
+**Versão atual: 57** — veja as novidades em [Novidades da versão 57](#novidades-da-versão-57).
 
 ## Telas do app
 
@@ -15,6 +15,12 @@ Prints da versão 20.
 | ![Agenda](screenshots/05-agenda.png)<br>**Agenda** | ![Clientes](screenshots/06-clientes.png)<br>**Clientes** |
 | ![Financeiro](screenshots/07-financeiro.png)<br>**Financeiro** | ![Configurações](screenshots/08-configuracoes.png)<br>**Configurações** |
 | ![Gestão](screenshots/10-gestao.png)<br>**Gestão** | ![Início no computador](screenshots/09-home-desktop.png)<br>**Início no computador** |
+
+## Novidades da versão 57
+- **Sincronização mais segura:** dois aparelhos editando ao mesmo tempo não perdem mais dados — o envio agora usa transação e o conflito resolvido pela nuvem não é mais desfeito.
+- **Lista de espera sem double-booking:** confirmar um pendente sobre um horário já ocupado é recusado, e o pendente não bloqueia mais o horário para outros agendamentos.
+- **Botão "+" sempre visível na Agenda:** mesmo no dia lotado — dá para criar lista de espera e bloqueio quando mais precisa.
+- **Várias correções de validação e navegação:** excluir agendamento arquivado, preço menor que o já pago, estorno ao marcar Falta, "Precisam de atenção" com os pendentes dos próximos dias e os cartões do Início abrindo a lista certa.
 
 ## Novidades da versão 56
 - **Sinal sempre ligado ao atendimento:** o sinal agora mostra a qual atendimento pertence — nas Movimentações do Financeiro aparece cliente, data do atendimento e serviço.
