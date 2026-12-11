@@ -473,7 +473,7 @@ main{overflow-x:clip}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=63;
+const APP_V=64;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1276,6 +1276,7 @@ function wpLinkGo(){const u=((document.getElementById('wpl')||{}).value||'').tri
 function wpRm(){WP.set('');WP.apply();R();toast('Fundo removido')}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+64:['Aviso de atualização mais rápido e completo: quando sair uma versão nova, o aviso aparece em poucos segundos ao abrir o app (e em até 2 minutos com o app aberto), já mostrando o que tem de novo — inclusive das versões que você pulou. Toque em "Atualizar" e o app reinicia direto na versão nova.'],
 63:['Horários ocupados fora da grade manual: ao escolher o horário na grade de Hora e Minuto, os horários já ocupados — inclusive os que caem dentro de um agendamento marcado — não aparecem mais como opção. Só ficam os horários livres para o dia, a duração e o profissional escolhidos.'],
 62:['Horários livres no agendamento: ao agendar, editar, remarcar ou duplicar, o seletor agora mostra só os horários livres — os horários já marcados não aparecem mais como opção, para não agendar por cima de ninguém.','Aviso de horário ocupado maior: se um horário ocupado for escolhido manualmente, o aviso agora é grande e bem visível, mostrando quem já está naquele horário.'],
 61:['Correção crítica de horário duplicado: o app não permite mais agendar duas pessoas no mesmo horário com o mesmo profissional — nem criando, editando, remarcando, duplicando ou confirmando da lista de espera. Se dois aparelhos agendarem o mesmo horário ao mesmo tempo, os dois aparecem destacados em vermelho na Agenda com o selo "Conflito de horário" para você remarcar um deles.'],
@@ -1972,34 +1973,47 @@ ${f!='Todos'?`<div class="row cd" style="padding:8px 14px"><span>Filtro: <b>${f}
 <div class="cd row" style="gap:12px;cursor:pointer" onclick="agPop()"><span class="av" style="width:46px;height:46px;border-radius:12px">${ic(ICN.cal)}</span><div style="flex:1 1 120px;min-width:0"><b style="font-size:17px">${live.length} agendamento${live.length==1?'':'s'}</b><div class="mu">${S.rg?fm(S.rg.a).slice(0,5)+' a '+fm(S.rg.b).slice(0,5):sel.getDate()+' de '+MMS[sel.getMonth()]}${first?' · '+first+'–'+t2s(last):''}</div></div><div style="text-align:right"><div class="mu">Total</div><b class="mny" style="color:var(--c-co);font-size:18px">${money(tot)}</b></div><span class="mu" style="font-size:20px;line-height:1;align-self:center">⌄</span></div>
 ${S.rg||f=='Faltas'?RNG(L):TL(L,S.day)}`}
 try{R()}catch(e){bootErr(e)}try{arqOld()}catch(e){}WP.apply();setTimeout(verNov,900);
-let UPD_SHOWN=false,UPD_TRY=0,UPD_ASK_BUSY=false;
-/* v58: caminho do service worker usa o MESMO modal único: busca a versão ao vivo
-   e as novidades (fetch + extNov) e mostra updShow (um botão "Atualizar"). Se o
-   fetch falhar, mostra o modal sem a lista, ainda com um botão só (updOk). Versão
-   já dispensada (snooze) ou não mais nova não reabre. Não abre sobre outro modal. */
-async function updAsk(){if(UPD_SHOWN||UPD_ASK_BUSY)return;const m=$('#m');if(m&&m.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}UPD_ASK_BUSY=true;let v=0,items=null;try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.text(),mm=t.match(/const APP_V=(\d+)/);if(mm){v=+mm[1];items=extNov(t,v)}}}catch(e){}UPD_ASK_BUSY=false;const m2=$('#m');if(m2&&m2.className=='on'){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}if(v>0){if(v<=APP_V||v<=UPD_DISMISSED)return;updShow(v,items);return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível</h3><p class="mu">Uma versão nova do app já foi baixada. Toque em Atualizar para reiniciar já na versão nova.</p><button class="btn" style="margin-top:16px" onclick="updOk()">Atualizar</button>`);window.__updV=0}
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)setTimeout(updAsk,1500)})})}).catch(()=>{});
-/* v46 — aviso de versão nova com o app aberto: a cada 10 min, ao voltar o foco
-   para o app e ao voltar a internet, busca o index.html ao vivo (cache-busting)
-   e lê o APP_V dele. Se for maior que o APP_V rodando, mostra o modal. Sem rede
-   falha em silêncio; nunca recarrega sozinho; não roda em loop (flag UPD_BUSY).
-   v51 — o modal já lista as novidades da versão nova (extraídas do NOVIDADES ao
-   vivo por extNov; se falhar, mostra sem a lista).
-   v58 — botão único: o modal tem um botão só, "Atualizar", que grava zv3ver=v e
-   reinicia direto na versão nova, sem segundo modal depois (verNov silencioso).
-   Tocar fora / botão voltar dispensa com snooze (zv3upd), sem botão visível. */
-const UPD_INT=600000,UPD_KEY='zv3upd';
+let UPD_SHOWN=false,UPD_TRY=0,UPD_ASK_BUSY=false,UPD_REG=null,UPD_LAST=0;
+/* v64: detecção rápida e leve. A checagem busca só o sw.js (2 KB, com
+   ?check= e no-store para furar o cache de 10 min do GitHub Pages) e lê o
+   APP_V dele; o index.html inteiro só é baixado quando há versão nova, para
+   extrair as novidades. Primeira checagem 5 s após abrir, depois a cada
+   2 min e ao voltar o foco/visibilidade/internet (com trava de 15 s entre
+   checagens para foco+visibilidade não duplicarem). Antes: 30 s + 10 min
+   baixando o index.html inteiro (357 KB) a cada checagem. */
+const UPD_INT=120000,UPD_KEY='zv3upd';
 let UPD_BUSY=false,UPD_DISMISSED=0,UPD_RETRY=false;
 try{UPD_DISMISSED=+localStorage.getItem(UPD_KEY)||0}catch(e){}
-function extNov(t,v){try{const L=t.split('\n');let ln=null;for(const x of L){if(new RegExp('^\\s*'+v+':\\s*\\[').test(x)){ln=x;break}}if(!ln)return null;const a=ln.indexOf('['),b=ln.lastIndexOf(']');if(a<0||b<=a)return null;const inner=ln.slice(a+1,b),out=[],re=/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g;let m;while((m=re.exec(inner))){const s=m[1]!==undefined?m[1]:m[2];out.push(s.replace(/\\(.)/g,'$1'))}return out.length?out:null}catch(e){return null}}
-function updNow(v){window.__updV=null;try{localStorage.setItem(VER_KEY,String(v))}catch(e){}location.reload()}
-async function updOk(){window.__updV=null;try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.text(),m=t.match(/const APP_V=(\d+)/);if(m){try{localStorage.setItem(VER_KEY,String(+m[1]))}catch(e){}}}}catch(e){}location.reload()}
-function updShow(v,items){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(!UPD_RETRY){UPD_RETRY=true;setTimeout(()=>{UPD_RETRY=false;updShow(v,items)},60000)}return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível (v${v})</h3><p class="mu">${items&&items.length?'Uma versão nova do app já está pronta. Veja o que mudou e toque em Atualizar para reiniciar já na versão nova.':'Uma versão nova do app já está pronta. Toque em Atualizar para reiniciar já na versão nova.'}</p>${items&&items.length?'<div style="margin:6px 0 2px">'+items.map(t=>'<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ '+E(t)+'</div>').join('')+'</div>':''}<button class="btn" style="margin-top:16px" onclick="updNow(${v})">Atualizar</button>`);window.__updV=v}
+function updBlocked(){try{return S.ob<5||LK}catch(e){return true}}
+async function updFetchVer(){try{const r=await fetch('./sw.js?check='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/APP_V\s*=\s*(\d+)/);if(m)return +m[1]}}catch(e){}try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/const APP_V=(\d+)/);if(m)return +m[1]}}catch(e){}return 0}
+async function updFetchNov(v){try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok)return extNov(await r.text(),v)}catch(e){}return null}
+/* v64: novidades de TODAS as versões entre a rodando e a nova (quem pulou
+   versões vê o resumo completo), da mais nova para a mais antiga, com o
+   número da versão na frente quando há mais de uma. */
+function extNov(t,v){try{const L=t.split('\n'),vers=[];for(let x=v;x>APP_V;x--){let ln=null;for(const y of L){if(new RegExp('^\\s*'+x+':\\s*\\[').test(y)){ln=y;break}}if(!ln)continue;const a=ln.indexOf('['),b=ln.lastIndexOf(']');if(a<0||b<=a)continue;const inner=ln.slice(a+1,b),items=[],re=/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g;let m;while((m=re.exec(inner))){const s=m[1]!==undefined?m[1]:m[2];items.push(s.replace(/\\(.)/g,'$1'))}if(items.length)vers.push({v:x,items})}if(!vers.length)return null;const multi=vers.length>1,out=[];vers.forEach(g=>g.items.forEach(s=>out.push(multi?'v'+g.v+' · '+s:s)));return out}catch(e){return null}}
+/* v64: Atualizar navega para ?v=<nova> (URL nova, fora do cache HTTP de
+   10 min do Pages e do cache do SW) em vez de location.reload() na mesma
+   URL — o app reinicia já na versão nova, sem risco de voltar a antiga e
+   o aviso repetir em loop. replace() não deixa a URL antiga no voltar. */
+function updGo(v){window.__updV=null;try{localStorage.setItem(VER_KEY,String(v))}catch(e){}try{if(UPD_REG)UPD_REG.update()}catch(e){}location.replace(location.pathname+'?v='+v)}
+function updNow(v){updGo(v)}
+async function updOk(){const v=await updFetchVer();if(v>0){updGo(v);return}window.__updV=null;location.reload()}
+function updShow(v,items){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(!UPD_RETRY){UPD_RETRY=true;setTimeout(()=>{UPD_RETRY=false;updShow(v,items)},15000)}return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível (v${v})</h3><p class="mu">${items&&items.length?'Uma versão nova do app já está pronta. Veja o que tem de novo e toque em Atualizar para reiniciar já na versão nova.':'Uma versão nova do app já está pronta. Toque em Atualizar para reiniciar já na versão nova.'}</p>${items&&items.length?'<div style="margin:6px 0 2px">'+items.map(t=>'<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ '+E(t)+'</div>').join('')+'</div>':''}<button class="btn" style="margin-top:16px;position:sticky;bottom:0" onclick="updNow(${v})">Atualizar</button>`);window.__updV=v}
 function updLater(v){try{localStorage.setItem(UPD_KEY,String(v))}catch(e){}UPD_DISMISSED=v;UPD_SHOWN=false;cm()}
-async function chkVer(){if(UPD_BUSY)return;if(UPD_SHOWN){const _m=$('#m');if(!_m||_m.className!='on')UPD_SHOWN=false;else return}try{if(S.ob<5)return}catch(e){}UPD_BUSY=true;try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_V=(\d+)/);if(!m)return;const v=+m[1];if(v>APP_V&&v>UPD_DISMISSED)updShow(v,extNov(t,v))}catch(e){/* sem rede: falha em silêncio */}finally{UPD_BUSY=false}}
+async function chkVer(force){if(UPD_BUSY)return;if(UPD_SHOWN){const _m=$('#m');if(!_m||_m.className!='on')UPD_SHOWN=false;else return}if(updBlocked())return;const now=Date.now();if(!force&&now-UPD_LAST<15000)return;UPD_LAST=now;UPD_BUSY=true;try{const v=await updFetchVer();if(v>APP_V&&v>UPD_DISMISSED){try{if(UPD_REG)UPD_REG.update()}catch(e){}updShow(v,await updFetchNov(v))}}catch(e){/* sem rede: falha em silêncio */}finally{UPD_BUSY=false}}
+/* v58/v64: caminho do service worker usa o MESMO modal único (um botão
+   "Atualizar", com as novidades). Se a rede falhar, mostra o modal sem a
+   lista, ainda com um botão só (updOk). Versão já dispensada (snooze) ou
+   não mais nova não reabre; não abre sobre outro modal, no onboarding nem
+   na tela de bloqueio. */
+async function updAsk(){if(UPD_SHOWN||UPD_ASK_BUSY)return;const m=$('#m');if((m&&m.className=='on')||updBlocked()){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}UPD_ASK_BUSY=true;const v=await updFetchVer();const items=v>APP_V&&v>UPD_DISMISSED?await updFetchNov(v):null;UPD_ASK_BUSY=false;const m2=$('#m');if((m2&&m2.className=='on')||updBlocked()){if(++UPD_TRY<12)setTimeout(updAsk,2500);return}if(v>0){if(v<=APP_V||v<=UPD_DISMISSED)return;updShow(v,items);return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível</h3><p class="mu">Uma versão nova do app já foi baixada. Toque em Atualizar para reiniciar já na versão nova.</p><button class="btn" style="margin-top:16px" onclick="updOk()">Atualizar</button>`);window.__updV=0}
+/* v64: updateViaCache 'none' — o navegador não usa o cache HTTP (10 min)
+   para procurar sw.js novo; reg.update() nas checagens faz o SW novo
+   instalar/assumir (skipWaiting + claim no sw.js) sem esperar navegação. */
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{UPD_REG=r;r.addEventListener('updatefound',()=>{const nw=r.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state=='installed'&&navigator.serviceWorker.controller)setTimeout(updAsk,1500)})})}).catch(()=>{});
 setInterval(chkVer,UPD_INT);
 window.addEventListener('focus',()=>{if(!document.hidden)chkVer()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
-window.addEventListener('online',chkVer);
-setTimeout(chkVer,30000);
+window.addEventListener('online',()=>chkVer(true));
+setTimeout(()=>chkVer(true),5000);
 </script></body></html>
