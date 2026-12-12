@@ -34,6 +34,9 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
   if (e.request.mode === 'navigate') {
     // Navegação: rede primeiro (respeita ?v=...); sem rede, usa o shell em cache.
+    // A página de apresentação (apresentacao.html) não é o app: online ela é
+    // buscada na rede como qualquer navegação e, offline, usa a cópia dela
+    // mesma em cache (se já visitada) em vez do shell do app.
     e.respondWith(
       fetch(e.request)
         .then(r => {
@@ -41,7 +44,9 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(cc => cc.put(e.request, c)).catch(() => {});
           return r;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => u.pathname.endsWith('/apresentacao.html')
+          ? caches.match('./apresentacao.html').then(r => r || caches.match('./index.html'))
+          : caches.match('./index.html'))
     );
     return;
   }

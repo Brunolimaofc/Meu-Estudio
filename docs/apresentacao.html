@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Estúdio — Seu estúdio sob controle, do seu jeito</title>
+<meta name="description" content="Conheça o Meu Estúdio: agenda em linha do tempo, clientes, sinal no agendamento, financeiro, gestão, campanhas pro Stories, estoque e lembretes no WhatsApp — direto do celular, sincronizado entre aparelhos.">
+<meta name="theme-color" content="#1d0f2e">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --plum:#1d0f2e; --plum2:#2a1545; --plum3:#3b1d63;
+  --accent:#a78bfa; --accent-deep:#7c3aed; --accent-ink:#6d28d9;
+  --rose:#f0abfc; --gold:#fbbf24;
+  --green:#15803d; --greenbg:#e6f6ec;
+  --red:#dc2626; --redbg:#fdecec;
+  --amber:#b45309; --amberbg:#fdf3e3;
+  --bg:#faf7fd; --surface:#ffffff; --surface2:#f3edfb;
+  --text:#2a1a40; --muted:#6b5b84; --border:#e7dcf5;
+  --shadow:0 18px 45px rgba(45,20,80,.16); --shadow-sm:0 6px 20px rgba(45,20,80,.10);
+  --radius:20px; --max:1160px;
+}
+[data-theme="dark"]{
+  --bg:#140a24; --surface:#1f1236; --surface2:#281847;
+  --text:#f1eafd; --muted:#bda9dd; --border:#3a2560;
+  --greenbg:#0d2b1a; --redbg:#33141a; --amberbg:#33240d;
+  --shadow:0 18px 45px rgba(0,0,0,.5); --shadow-sm:0 6px 20px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  transition:background .35s ease,color .35s ease;
+}
+img,svg{display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink)}
+[data-theme="dark"] .eyebrow{color:var(--accent)}
+.lead{color:var(--muted);font-size:1.08rem;max-width:56ch}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;font-weight:700;font-size:1rem;
+  padding:.85rem 1.6rem;border-radius:999px;border:0;cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;box-shadow:0 10px 26px rgba(124,58,237,.42)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(124,58,237,.52)}
+.btn-ghost{background:transparent;color:#e9defc;border:1.5px solid rgba(196,167,250,.5)}
+.btn-ghost:hover{background:rgba(167,139,250,.16);transform:translateY(-2px)}
+
+/* ---------- navegação ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(24,12,42,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(196,167,250,.18);
+}
+.nav-in{display:flex;align-items:center;gap:1rem;padding:.8rem 22px;max-width:var(--max);margin:0 auto}
+.logo{display:flex;align-items:center;gap:.6rem;color:#fff;font-weight:800;font-size:1.15rem;letter-spacing:-.01em;white-space:nowrap}
+.logo img{width:34px;height:34px;border-radius:10px;box-shadow:0 6px 16px rgba(124,58,237,.5)}
+.nav-links{display:flex;gap:1.6rem;margin-left:auto}
+.nav-links a{color:#d8c8f7;font-weight:600;font-size:.95rem;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{margin-left:1.6rem;padding:.55rem 1.15rem;font-size:.92rem;white-space:nowrap}
+.theme-btn{
+  margin-left:1rem;width:38px;height:38px;border-radius:50%;flex:none;cursor:pointer;
+  background:rgba(196,167,250,.14);border:1px solid rgba(196,167,250,.32);color:#e9defc;
+  display:grid;place-items:center;transition:background .2s,transform .2s;
+}
+.theme-btn:hover{background:rgba(196,167,250,.28);transform:rotate(15deg)}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(900px 480px at 85% -10%,rgba(240,171,252,.20),transparent 60%),
+    radial-gradient(760px 520px at -10% 110%,rgba(124,58,237,.38),transparent 60%),
+    linear-gradient(160deg,var(--plum) 0%,var(--plum2) 55%,var(--plum3) 100%);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:radial-gradient(rgba(216,200,247,.18) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(to bottom,black,transparent 85%);
+          mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+.hero-grid{
+  position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;
+  gap:3rem;align-items:center;padding:4.6rem 22px 5.2rem;
+}
+.hero .eyebrow{color:var(--rose)}
+.hero h1{font-size:clamp(2.3rem,5.4vw,3.7rem);font-weight:850;margin:.7rem 0 1.1rem}
+.hero h1 .grad{background:linear-gradient(90deg,var(--rose),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{color:#d8c8f7;font-size:1.16rem}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2rem}
+.hero-note{margin-top:1.1rem;color:#bda9dd;font-size:.9rem;display:flex;align-items:center;gap:.45rem}
+.audience{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.6rem}
+.audience span{
+  font-size:.85rem;font-weight:700;color:#e9defc;padding:.38rem .85rem;border-radius:999px;
+  background:rgba(196,167,250,.14);border:1px solid rgba(196,167,250,.35);
+}
+.hero-phone{position:relative;justify-self:center}
+.chip-float{
+  position:absolute;z-index:3;display:flex;align-items:center;gap:.5rem;
+  background:rgba(42,21,69,.92);border:1px solid rgba(196,167,250,.4);color:#f1eafd;
+  font-weight:700;font-size:.85rem;padding:.55rem .95rem;border-radius:999px;
+  box-shadow:0 12px 28px rgba(0,0,0,.35);backdrop-filter:blur(6px);white-space:nowrap;
+  animation:floaty 5s ease-in-out infinite;
+}
+.chip-float .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.chip-a{top:9%;left:-14%}
+.chip-b{bottom:16%;right:-12%;animation-delay:-2.4s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+
+/* ---------- mockup de celular ---------- */
+.phone{
+  width:min(330px,84vw);border-radius:42px;padding:11px;position:relative;
+  background:linear-gradient(160deg,#3a2560,#170b2b);
+  box-shadow:0 34px 70px rgba(20,8,40,.55),inset 0 0 0 2px rgba(255,255,255,.08);
+}
+.phone::before{
+  content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:104px;height:24px;background:#170b2b;border-radius:0 0 16px 16px;z-index:2;
+}
+.screen{
+  border-radius:33px;overflow:hidden;background:#faf7fd;color:#2a1a40;
+  font-size:.82rem;min-height:560px;display:flex;flex-direction:column;
+}
+.screen.dark{background:#150a26;color:#f1eafd}
+.app-top{display:flex;align-items:center;gap:.5rem;padding:2.1rem 1rem .7rem;font-weight:800;font-size:1rem}
+.app-top .sp{flex:1}
+.app-top .sub{display:block;font-size:.72rem;font-weight:600;color:#8a76a8}
+.screen.dark .app-top .sub{color:#bda9dd}
+.icon-btn{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow-sm);color:#5b3a8a;flex:none;position:relative}
+.screen.dark .icon-btn{background:#281847;color:#e9defc}
+.icon-btn .badge{
+  position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:99px;
+  background:#e11d63;color:#fff;font-size:.6rem;font-weight:800;display:grid;place-items:center;padding:0 4px;
+}
+.conn{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2);flex:none}
+.app-body{padding:.4rem .85rem 1rem;display:flex;flex-direction:column;gap:.7rem;flex:1}
+.card{background:#fff;border-radius:18px;padding:.95rem 1rem;box-shadow:0 4px 16px rgba(45,20,80,.08)}
+.screen.dark .card{background:#21123d}
+.saldo-label{font-size:.66rem;font-weight:800;letter-spacing:.13em;color:#8a76a8}
+.saldo{font-size:1.85rem;font-weight:850;letter-spacing:-.02em;color:#3b1d63}
+.screen.dark .saldo{color:#fff}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem .8rem;margin-top:.55rem}
+.mini b{display:block;font-size:.98rem}
+.mini span{font-size:.66rem;font-weight:700;letter-spacing:.08em;color:#8a76a8;text-transform:uppercase}
+.mini .g{color:var(--green)} .mini .r{color:var(--red)} .mini .a{color:var(--amber)}
+.progress{height:9px;border-radius:99px;background:#ece2fa;overflow:hidden;margin-top:.7rem}
+.screen.dark .progress{background:#3a2560}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-deep))}
+.progress-txt{font-size:.72rem;color:#8a76a8;margin-top:.35rem}
+.row{display:flex;align-items:center;gap:.65rem;padding:.62rem 0;border-bottom:1px solid #f0e8fa}
+.screen.dark .row{border-color:#33205a}
+.row:last-child{border-bottom:0}
+.row .info{flex:1;min-width:0}
+.row .name{font-weight:700;line-height:1.3}
+.row .sub{font-size:.7rem;color:#8a76a8}
+.row .val{font-weight:800;white-space:nowrap}
+.avatar{
+  width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+  color:#fff;font-weight:800;font-size:.85rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep));
+}
+.avatar.rose{background:linear-gradient(135deg,#f0abfc,#c026d3)}
+.avatar.gold{background:linear-gradient(135deg,#fbbf24,#d97706)}
+.avatar.teal{background:linear-gradient(135deg,#5eead4,#0d9488)}
+.tag{font-size:.62rem;font-weight:800;letter-spacing:.05em;padding:.14rem .5rem;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.tag-red{background:#fdecec;color:#dc2626}
+.tag-green{background:#e6f6ec;color:#15803d}
+.tag-purple{background:#ede6fd;color:var(--accent-ink)}
+.tag-amber{background:#fdf3e3;color:#b45309}
+.tag-gold{background:#fef3c7;color:#92400e}
+.screen.dark .tag-purple{background:#3a2560;color:#d8c8f7}
+.app-btn{border-radius:14px;padding:.72rem;font-weight:800;text-align:center;color:#fff;font-size:.85rem;background:linear-gradient(135deg,var(--accent),var(--accent-deep))}
+.app-btn.soft{background:#f3edfb;color:var(--accent-ink)}
+.screen.dark .app-btn.soft{background:#281847;color:#d8c8f7}
+.app-btn.wa{background:linear-gradient(135deg,#22c55e,#15803d)}
+.tabbar{
+  margin-top:auto;display:flex;justify-content:space-around;padding:.65rem .4rem .9rem;
+  background:#fff;border-top:1px solid #f0e8fa;font-size:.62rem;font-weight:700;color:#8a76a8;
+}
+.screen.dark .tabbar{background:#1c0f33;border-color:#33205a}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:.18rem}
+.tabbar .on{color:var(--accent-ink)}
+.screen.dark .tabbar .on{color:var(--accent)}
+
+/* linha do tempo da agenda */
+.tl{display:flex;flex-direction:column}
+.tl-slot{display:flex;gap:.7rem;padding:.5rem 0;border-bottom:1px dashed #ece2fa}
+.screen.dark .tl-slot{border-color:#33205a}
+.tl-slot:last-child{border-bottom:0}
+.tl-time{width:42px;flex:none;font-weight:800;font-size:.78rem;color:#8a76a8;padding-top:.55rem}
+.tl-card{flex:1;border-radius:14px;padding:.6rem .8rem;background:#f3edfb;border-left:4px solid var(--accent)}
+.screen.dark .tl-card{background:#281847}
+.tl-card .name{font-weight:800}
+.tl-card .sub{font-size:.7rem;color:#8a76a8}
+.tl-card.done{border-left-color:#22c55e;background:#eefaf2}
+.screen.dark .tl-card.done{background:#0d2b1a}
+.tl-card.wait{border-left-color:#f59e0b;background:#fffaf0}
+.screen.dark .tl-card.wait{background:#33240d}
+.tl-free{
+  flex:1;border-radius:14px;padding:.6rem .8rem;color:var(--accent-ink);font-weight:700;font-size:.78rem;
+  border:1.5px dashed #cbb6f5;display:flex;align-items:center;gap:.45rem;
+}
+.screen.dark .tl-free{color:var(--accent);border-color:#5b3a8a}
+
+/* formulário do novo agendamento */
+.field{margin-bottom:.7rem}
+.field label{display:block;font-size:.66rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8a76a8;margin-bottom:.3rem}
+.field .input{
+  background:#faf7fd;border:1.5px solid #e7dcf5;border-radius:12px;padding:.62rem .8rem;font-weight:700;
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+}
+.screen.dark .field .input{background:#150a26;border-color:#3a2560}
+.sinal-box{background:#f3edfb;border-radius:16px;padding:.9rem 1rem}
+.screen.dark .sinal-box{background:#281847}
+.sinal-box .row{border-color:#e2d4f8}
+.screen.dark .sinal-box .row{border-color:#3a2560}
+
+/* busca */
+.search{
+  display:flex;align-items:center;gap:.55rem;background:#fff;border:1.5px solid #e7dcf5;
+  border-radius:999px;padding:.6rem 1rem;color:#8a76a8;font-weight:600;
+}
+.screen.dark .search{background:#21123d;border-color:#3a2560}
+
+/* gráfico de barras */
+.bars{display:flex;align-items:flex-end;gap:.55rem;height:104px;padding-top:.6rem}
+.bars .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;height:100%;justify-content:flex-end}
+.bars .bar i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--accent),var(--accent-deep))}
+.bars .bar span{font-size:.62rem;font-weight:800;color:#8a76a8}
+
+/* arte de Stories */
+.story{
+  aspect-ratio:9/16;max-height:430px;margin:0 auto;border-radius:22px;position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(320px 220px at 85% 0%,rgba(240,171,252,.45),transparent 60%),
+    linear-gradient(165deg,#3b1d63,#1d0f2e 70%);
+  display:flex;flex-direction:column;justify-content:center;text-align:center;padding:1.6rem 1.2rem;
+  box-shadow:var(--shadow);
+}
+.story .st-eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--rose)}
+.story h3{font-size:1.7rem;font-weight:850;margin:.6rem 0}
+.story .st-price{font-size:2.1rem;font-weight:850;color:var(--accent)}
+.story .st-sub{color:#d8c8f7;font-size:.85rem;margin-top:.4rem}
+.story .st-cta{
+  margin:1.2rem auto 0;background:#fff;color:#3b1d63;font-weight:800;font-size:.85rem;
+  padding:.6rem 1.3rem;border-radius:999px;
+}
+
+/* chat WhatsApp */
+.chat{display:flex;flex-direction:column;gap:.65rem;padding:.4rem .15rem}
+.bubble{max-width:88%;padding:.65rem .9rem;border-radius:18px;font-size:.84rem;line-height:1.45}
+.bubble.me{align-self:flex-end;background:#d9f8e3;color:#14532d;border-bottom-right-radius:6px}
+.bubble.them{align-self:flex-start;background:#fff;color:#2a1a40;border-bottom-left-radius:6px;box-shadow:0 3px 10px rgba(45,20,80,.08)}
+.screen.dark .bubble.them{background:#281847;color:#f1eafd}
+.bubble .receipt{margin-top:.55rem;background:#fff;border:1px dashed #b7e4c7;border-radius:12px;padding:.6rem .75rem;font-size:.8rem;color:#14532d}
+.bubble .when{display:block;text-align:right;font-size:.62rem;color:#6b8f78;margin-top:.3rem}
+
+/* ---------- seções ---------- */
+section{padding:5.2rem 0}
+section.alt{background:var(--surface);border-block:1px solid var(--border);transition:background .35s ease}
+.sec-head{max-width:720px;margin-bottom:2.8rem}
+.sec-head.center{margin-inline:auto;text-align:center}
+.sec-head.center .lead{margin-inline:auto}
+.sec-head h2{font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:3.4rem;align-items:center}
+.split .phone{justify-self:center}
+.split .sec-head{margin-bottom:0}
+.feat-list{display:flex;flex-direction:column;gap:1.15rem;margin-top:1.6rem}
+.feat{display:flex;gap:.95rem;align-items:flex-start}
+.feat-ic{
+  width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep));box-shadow:0 8px 18px rgba(124,58,237,.35);
+}
+.feat h3{font-size:1.05rem;margin-bottom:.15rem}
+.feat p{color:var(--muted);font-size:.96rem}
+
+/* duplas de cartões */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+.duo-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);
+  padding:2rem 1.8rem;box-shadow:var(--shadow-sm);
+}
+section.alt .duo-card{background:var(--surface2)}
+.duo-card h3{font-size:1.25rem;margin:.9rem 0 .45rem}
+.duo-card p{color:var(--muted);font-size:.96rem}
+.color-dots{display:flex;gap:.55rem;margin-top:1.2rem}
+.color-dots i{width:30px;height:30px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 3px 10px rgba(45,20,80,.25)}
+.mini-phones{display:flex;gap:1rem;margin-top:1.3rem}
+.mini-phone{
+  flex:1;border-radius:20px;padding:.9rem;font-size:.72rem;font-weight:700;min-height:118px;
+  display:flex;flex-direction:column;gap:.45rem;box-shadow:var(--shadow-sm);
+}
+.mini-phone .mp-bar{height:9px;border-radius:99px;width:62%}
+.mini-phone .mp-line{height:8px;border-radius:99px;opacity:.35}
+.mini-phone.light{background:#faf7fd;color:#2a1a40;border:1px solid var(--border)}
+.mini-phone.darkp{background:#150a26;color:#f1eafd}
+
+/* recursos */
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
+.res-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.6rem 1.45rem;box-shadow:var(--shadow-sm);transition:transform .25s ease,box-shadow .25s ease;
+}
+section.alt .res-card{background:var(--surface2)}
+.res-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.res-card .feat-ic{margin-bottom:1rem}
+.res-card h3{font-size:1.08rem;margin-bottom:.35rem}
+.res-card p{color:var(--muted);font-size:.94rem}
+
+/* CTA final / rodapé */
+.final{
+  position:relative;color:#fff;text-align:center;overflow:hidden;
+  background:
+    radial-gradient(720px 380px at 50% -30%,rgba(240,171,252,.26),transparent 62%),
+    linear-gradient(160deg,var(--plum),var(--plum3));
+}
+.final h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:850;margin-bottom:.9rem}
+.final .lead{color:#d8c8f7;margin:0 auto 2.1rem}
+footer{background:var(--plum);color:#bda9dd;padding:2rem 0;font-size:.92rem}
+.foot-in{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.foot-in a{color:#e9defc;font-weight:700}
+.foot-in a:hover{color:#fff}
+
+/* reveal ao rolar */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+
+/* responsividade */
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;text-align:center;padding:3.4rem 22px 4.2rem;gap:2.6rem}
+  .hero .lead{margin-inline:auto}
+  .hero-actions,.hero-note,.audience{justify-content:center}
+  .split{grid-template-columns:1fr;gap:2.4rem}
+  .duo{grid-template-columns:1fr}
+  .res-grid{grid-template-columns:1fr 1fr}
+  .chip-a{left:-2%}.chip-b{right:-2%}
+}
+@media (max-width:640px){
+  section{padding:3.8rem 0}
+  .nav-links{display:none}
+  .nav-in{gap:.6rem;padding:.8rem 16px}
+  .logo{font-size:1.05rem}
+  .theme-btn{margin-left:auto}
+  .nav-cta{margin-left:.6rem;padding:.5rem .95rem}
+  .res-grid{grid-template-columns:1fr}
+  .screen{min-height:520px}
+  .chip-float{font-size:.78rem;padding:.45rem .8rem}
+  .chip-a{top:4%}.chip-b{bottom:8%}
+  .foot-in{justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="#topo" aria-label="Meu Estúdio">
+      <img src="icon-192.png" alt="" width="34" height="34">
+      Meu Estúdio
+    </a>
+    <div class="nav-links">
+      <a href="#agenda">Agenda</a>
+      <a href="#clientes">Clientes</a>
+      <a href="#financeiro">Financeiro</a>
+      <a href="#recursos">Recursos</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="Alternar tema claro e escuro" title="Tema claro/escuro">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <a class="btn btn-primary nav-cta" href="https://brunolimaofc.github.io/meu-estudio/">Abrir o app</a>
+  </div>
+</nav>
+
+<header class="hero" id="topo">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Meu Estúdio</p>
+      <h1>Seu estúdio<br>sob controle,<br><span class="grad">do seu jeito.</span></h1>
+      <p class="lead">Agenda, clientes, financeiro, estoque e campanhas num aplicativo só — direto do celular, sincronizado entre aparelhos e funcionando até sem internet.</p>
+      <div class="audience" aria-label="Para quem é o Meu Estúdio">
+        <span>Nail designer</span><span>Cabelo</span><span>Sobrancelha</span><span>Barbearia</span><span>Estética</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://brunolimaofc.github.io/meu-estudio/">
+          Abrir o Meu Estúdio
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#agenda">Ver como funciona</a>
+      </div>
+      <p class="hero-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        <span>Funciona offline e sincroniza quando a internet volta.</span>
+      </p>
+    </div>
+
+    <div class="hero-phone">
+      <div class="chip-float chip-a"><span class="dot" style="background:#22c55e"></span>Sinal recebido · R$ 30,00</div>
+      <div class="chip-float chip-b"><span class="dot" style="background:#f0abfc"></span>Horário livre às 15h</div>
+      <div class="phone" role="img" aria-label="Tela inicial do Meu Estúdio com o saldo do dia, os próximos atendimentos e o sino de notificações">
+        <div class="screen">
+          <div class="app-top">
+            <span>Studio Aurora<span class="sub">Hoje · 6 atendimentos</span></span><span class="sp"></span><span class="conn"></span>
+            <span class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="badge">2</span></span>
+          </div>
+          <div class="app-body">
+            <div class="card">
+              <div class="saldo-label">SALDO DE HOJE</div>
+              <div class="saldo">R$ 420,00</div>
+              <div class="mini-grid">
+                <div class="mini"><span>Recebido</span><b class="g">R$ 470,00</b></div>
+                <div class="mini"><span>Despesas</span><b class="r">R$ 50,00</b></div>
+                <div class="mini"><span>A receber</span><b class="a">R$ 180,00</b></div>
+                <div class="mini"><span>Sinais</span><b>R$ 60,00</b></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="row">
+                <span class="avatar">M</span>
+                <div class="info"><div class="name">Mariana S. <span class="tag tag-gold">VIP</span></div><div class="sub">Esmaltação em gel · 09h00</div></div>
+                <span class="tag tag-green">Concluído</span>
+              </div>
+              <div class="row">
+                <span class="avatar rose">J</span>
+                <div class="info"><div class="name">Juliana R.</div><div class="sub">Manutenção · 10h30</div></div>
+                <span class="tag tag-purple">Confirmado</span>
+              </div>
+              <div class="row">
+                <span class="avatar teal">C</span>
+                <div class="info"><div class="name">Camila T.</div><div class="sub">Pedicure · 13h00</div></div>
+                <span class="tag tag-amber">Aguardando</span>
+              </div>
+            </div>
+            <div class="app-btn">+ Novo agendamento</div>
+          </div>
+          <div class="tabbar">
+            <span class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Início</span>
+            <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</span>
+            <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M17.8 15.4c2 .7 3.3 2.2 3.8 4.6"/></svg>Clientes</span>
+            <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gestão</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== Agenda ===== -->
+<section id="agenda">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="eyebrow">Agenda</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">O dia inteiro<br>numa linha do tempo</h2>
+      <p class="lead">Veja os atendimentos e os horários livres lado a lado, sem caçar espaço no caderno nem na conversa do WhatsApp.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><h3>Horários livres em destaque</h3><p>Os espaços vagos aparecem tracejados na linha do tempo — é só tocar e agendar.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <div><h3>Sem agendamento duplicado</h3><p>Se o horário já estiver ocupado, o app avisa antes de salvar. Nada de duas clientes no mesmo horário.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
+          <div><h3>Status coloridos</h3><p>Agendado, confirmado, aguardando, concluído ou cancelado — cada um com sua cor, num relance.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone reveal d1" role="img" aria-label="Agenda do Meu Estúdio em linha do tempo, com atendimentos, status coloridos e um horário livre">
+      <div class="screen">
+        <div class="app-top"><span>Agenda<span class="sub">Sexta-feira</span></span><span class="sp"></span><span class="conn"></span></div>
+        <div class="app-body">
+          <div class="card">
+            <div class="tl">
+              <div class="tl-slot"><span class="tl-time">09h00</span>
+                <div class="tl-card done"><div class="name">Mariana S. <span class="tag tag-green">Concluído</span></div><div class="sub">Esmaltação em gel · 1h</div></div>
+              </div>
+              <div class="tl-slot"><span class="tl-time">10h30</span>
+                <div class="tl-card"><div class="name">Juliana R. <span class="tag tag-purple">Confirmado</span></div><div class="sub">Manutenção · 1h30</div></div>
+              </div>
+              <div class="tl-slot"><span class="tl-time">12h00</span>
+                <div class="tl-free"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Horário livre · 1h</div>
+              </div>
+              <div class="tl-slot"><span class="tl-time">13h00</span>
+                <div class="tl-card wait"><div class="name">Camila T. <span class="tag tag-amber">Aguardando</span></div><div class="sub">Pedicure · 45min</div></div>
+              </div>
+              <div class="tl-slot"><span class="tl-time">14h00</span>
+                <div class="tl-card"><div class="name">Beatriz L. <span class="tag tag-purple">Agendado</span></div><div class="sub">Nail art detalhada · 1h30</div></div>
+              </div>
+              <div class="tl-slot"><span class="tl-time">15h30</span>
+                <div class="tl-free"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Horário livre · 1h30</div>
+              </div>
+            </div>
+          </div>
+          <div class="app-btn">+ Novo agendamento</div>
+        </div>
+        <div class="tabbar">
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Início</span>
+          <span class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/></svg>Clientes</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gestão</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Novo agendamento / sinal ===== -->
+<section class="alt" id="agendamento">
+  <div class="wrap split">
+    <div class="phone reveal" role="img" aria-label="Novo agendamento no Meu Estúdio, com sinal de trinta reais abatendo do valor do serviço">
+      <div class="screen">
+        <div class="app-top"><span>Novo agendamento<span class="sub">Sexta-feira · 14h00</span></span><span class="sp"></span><span class="conn"></span></div>
+        <div class="app-body">
+          <div class="card">
+            <div class="field"><label>Cliente</label><div class="input">Beatriz L. <span class="tag tag-purple">Retorno em 21 dias</span></div></div>
+            <div class="field"><label>Serviço</label><div class="input">Esmaltação em gel <span>R$ 90,00</span></div></div>
+            <div class="field" style="margin-bottom:0"><label>Horário</label><div class="input">14h00 – 15h00 <span class="tag tag-green">Livre</span></div></div>
+          </div>
+          <div class="sinal-box">
+            <div class="row"><div class="info"><div class="name">Valor do serviço</div></div><div class="val">R$ 90,00</div></div>
+            <div class="row"><div class="info"><div class="name">Sinal recebido <span class="tag tag-green">Pix</span></div><div class="sub">Vinculado a este agendamento</div></div><div class="val" style="color:var(--green)">− R$ 30,00</div></div>
+            <div class="row"><div class="info"><div class="name">Restante no dia</div></div><div class="val">R$ 60,00</div></div>
+          </div>
+          <div class="app-btn">Salvar agendamento</div>
+          <div class="app-btn soft">Enviar lembrete no WhatsApp</div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal d1">
+      <p class="eyebrow">Novo agendamento</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Sinal registrado,<br>restante sem confusão</h2>
+      <p class="lead">Pediu sinal para reservar o horário? Ele fica ligado ao agendamento e abate do valor — no dia, você sabe exatamente quanto falta receber.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>
+          <div><h3>Sinal abatendo do restante</h3><p>Valor do serviço, sinal recebido e restante aparecem juntos no agendamento e no financeiro.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+          <div><h3>Preço guardado no agendamento</h3><p>Mudou o preço do serviço depois? Os agendamentos antigos mantêm o valor combinado.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg></span>
+          <div><h3>Lista de espera e bloqueios</h3><p>Cliente aguardando confirmação fica na espera, e seus bloqueios escondem só os horários livres — nunca um atendimento já marcado.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Clientes ===== -->
+<section id="clientes">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="eyebrow">Clientes</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Cada cliente,<br>com sua história</h2>
+      <p class="lead">Foto, contato, histórico de atendimentos e o retorno calculado — para você atender lembrando de cada detalhe.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+          <div><h3>Busca rápida e selo VIP</h3><p>Encontre a cliente pelo nome em segundos e destaque quem é VIP no cartão.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.7-9C.7 8.4 2.6 5 6.1 5c2 0 3.4 1.1 4.2 2.4h3.4C14.5 6.1 15.9 5 17.9 5c3.5 0 5.4 3.4 3.8 7-2.2 4.4-9.7 9-9.7 9z" transform="scale(.92) translate(1,1)"/></svg></span>
+          <div><h3>Histórico e retorno</h3><p>Veja os últimos serviços, quanto a cliente já investiu e quando é hora de chamar para o retorno.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+          <div><h3>Ficha e anamnese</h3><p>Anotações importantes e a ficha da cliente guardadas junto ao cadastro, prontas para consultar.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone reveal d1" role="img" aria-label="Lista de clientes do Meu Estúdio com busca, selo VIP e retorno de cada cliente">
+      <div class="screen">
+        <div class="app-top"><span>Clientes<span class="sub">128 cadastradas · 42 ativas</span></span><span class="sp"></span><span class="conn"></span></div>
+        <div class="app-body">
+          <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Buscar cliente…</div>
+          <div class="card">
+            <div class="row">
+              <span class="avatar">M</span>
+              <div class="info"><div class="name">Mariana S. <span class="tag tag-gold">VIP</span></div><div class="sub">Último: esmaltação em gel · retorno em 5 dias</div></div>
+              <div class="val">12×</div>
+            </div>
+            <div class="row">
+              <span class="avatar rose">J</span>
+              <div class="info"><div class="name">Juliana R.</div><div class="sub">Último: manutenção · retorno em 12 dias</div></div>
+              <div class="val">8×</div>
+            </div>
+            <div class="row">
+              <span class="avatar teal">C</span>
+              <div class="info"><div class="name">Camila T.</div><div class="sub">Último: pedicure · retorno hoje</div></div>
+              <span class="tag tag-amber">Chamar</span>
+            </div>
+            <div class="row">
+              <span class="avatar gold">B</span>
+              <div class="info"><div class="name">Beatriz L. <span class="tag tag-gold">VIP</span></div><div class="sub">Último: nail art · retorno em 21 dias</div></div>
+              <div class="val">15×</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="saldo-label">RETORNOS DA SEMANA</div>
+            <div class="progress"><i style="width:64%"></i></div>
+            <div class="progress-txt">9 de 14 clientes já reagendaram</div>
+          </div>
+          <div class="app-btn">+ Nova cliente</div>
+        </div>
+        <div class="tabbar">
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Início</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</span>
+          <span class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/></svg>Clientes</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gestão</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Financeiro ===== -->
+<section class="alt" id="financeiro">
+  <div class="wrap split">
+    <div class="phone reveal" role="img" aria-label="Financeiro do Meu Estúdio com o saldo do dia e os recebimentos por Pix, cartão e dinheiro">
+      <div class="screen dark">
+        <div class="app-top"><span>Financeiro<span class="sub">Hoje</span></span><span class="sp"></span><span class="conn"></span></div>
+        <div class="app-body">
+          <div class="card">
+            <div class="saldo-label">SALDO DE HOJE</div>
+            <div class="saldo">R$ 420,00</div>
+            <div class="mini-grid">
+              <div class="mini"><span>Recebido</span><b class="g">R$ 470,00</b></div>
+              <div class="mini"><span>Despesas</span><b class="r">R$ 50,00</b></div>
+              <div class="mini"><span>Sinais</span><b>R$ 60,00</b></div>
+              <div class="mini"><span>A receber</span><b class="a">R$ 180,00</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row"><div class="info"><div class="name">Mariana S. <span class="tag tag-green">Pix</span></div><div class="sub">Esmaltação em gel · 09h12</div></div><div class="val">R$ 90,00</div></div>
+            <div class="row"><div class="info"><div class="name">Sinal · Beatriz L. <span class="tag tag-green">Pix</span></div><div class="sub">Agendamento de sexta · 14h00</div></div><div class="val">R$ 30,00</div></div>
+            <div class="row"><div class="info"><div class="name">Juliana R. <span class="tag tag-purple">Cartão</span></div><div class="sub">Manutenção · 11h40</div></div><div class="val">R$ 80,00</div></div>
+            <div class="row"><div class="info"><div class="name">Material de reposição</div><div class="sub">Despesa · hoje</div></div><div class="val" style="color:#fca5a5">− R$ 50,00</div></div>
+          </div>
+          <div class="app-btn">+ Novo recebimento</div>
+        </div>
+        <div class="tabbar">
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Início</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/></svg>Clientes</span>
+          <span class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gestão</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal d1">
+      <p class="eyebrow">Financeiro do estúdio</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">O caixa do dia,<br>sem planilha</h2>
+      <p class="lead">Toque no saldo e veja de onde veio cada real: atendimentos, sinais e despesas do dia, um por um.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <div><h3>Saldo do dia que se explica</h3><p>Recebido, despesas, sinais e a receber — conferidos com os atendimentos da agenda.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>
+          <div><h3>Pix, cartão ou dinheiro</h3><p>Cada recebimento com sua forma de pagamento e a data em que o dinheiro realmente entrou.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7.5c0-1.4 2.2-2.5 5-2.5s5 1.1 5 2.5-2 2.2-5 2.7-5 1.3-5 2.8 2.2 2.5 5 2.5 5-1.1 5-2.5"/></svg></span>
+          <div><h3>Despesas e comissões</h3><p>Gastos do estúdio, despesas parceladas e a comissão da equipe calculadas no mesmo lugar.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Gestão e relatórios ===== -->
+<section id="gestao">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="eyebrow">Gestão e relatórios</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Enxergue o estúdio<br>como um negócio</h2>
+      <p class="lead">Indicadores do período, gráficos de faturamento e os serviços que mais vendem — para decidir com número, não com achismo.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <div><h3>Indicadores e gráficos</h3><p>Faturamento, atendimentos, ticket médio e clientes ativas no período que você escolher.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+          <div><h3>Horários livres pro WhatsApp</h3><p>Um relatório prontinho com os horários vagos da semana para compartilhar com as clientes.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.4M17.8 15.4c2 .7 3.3 2.2 3.8 4.6"/></svg></span>
+          <div><h3>Equipe e comissões</h3><p>Cada atendente com sua agenda e a comissão calculada atendimento a atendimento.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone reveal d1" role="img" aria-label="Gestão do Meu Estúdio com indicadores, gráfico de faturamento da semana e horários livres para compartilhar">
+      <div class="screen">
+        <div class="app-top"><span>Gestão<span class="sub">Últimos 30 dias</span></span><span class="sp"></span><span class="conn"></span></div>
+        <div class="app-body">
+          <div class="card">
+            <div class="mini-grid" style="margin-top:0">
+              <div class="mini"><span>Faturamento</span><b>R$ 8.420</b></div>
+              <div class="mini"><span>Atendimentos</span><b>96</b></div>
+              <div class="mini"><span>Ticket médio</span><b>R$ 87,70</b></div>
+              <div class="mini"><span>Clientes ativas</span><b>42</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="saldo-label">FATURAMENTO DA SEMANA</div>
+            <div class="bars">
+              <div class="bar"><i style="height:38%"></i><span>SEG</span></div>
+              <div class="bar"><i style="height:52%"></i><span>TER</span></div>
+              <div class="bar"><i style="height:46%"></i><span>QUA</span></div>
+              <div class="bar"><i style="height:68%"></i><span>QUI</span></div>
+              <div class="bar"><i style="height:88%"></i><span>SEX</span></div>
+              <div class="bar"><i style="height:100%"></i><span>SÁB</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row">
+              <div class="info"><div class="name">Horários livres da semana</div><div class="sub">Sex 12h · 15h30 — Sáb 09h · 11h</div></div>
+              <span class="tag tag-green">Compartilhar</span>
+            </div>
+          </div>
+          <div class="app-btn wa">Enviar no WhatsApp</div>
+        </div>
+        <div class="tabbar">
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Início</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</span>
+          <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/></svg>Clientes</span>
+          <span class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gestão</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Campanhas ===== -->
+<section class="alt" id="campanhas">
+  <div class="wrap split">
+    <div class="reveal" style="justify-self:center;width:min(300px,84vw)">
+      <div class="story" role="img" aria-label="Arte de campanha do Meu Estúdio pronta para os Stories, com promoção de esmaltação em gel">
+        <p class="st-eyebrow">Studio Aurora</p>
+        <h3>Esmaltação<br>em gel</h3>
+        <p class="st-price">R$ 69,90</p>
+        <p class="st-sub">Só esta semana · vagas limitadas<br>Horários livres sexta e sábado</p>
+        <span class="st-cta">Chama no WhatsApp</span>
+      </div>
+    </div>
+    <div class="reveal d1">
+      <p class="eyebrow">Campanhas</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Arte pronta<br>pro Stories</h2>
+      <p class="lead">Monte a promoção com o serviço, o preço e os horários livres — o app gera a arte no formato dos Stories, com a cara do seu estúdio.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l14-6v14L3 13z"/><path d="M7 13v6a2 2 0 0 0 4 0v-4.5"/></svg></span>
+          <div><h3>Promoção em minutos</h3><p>Escolha o modelo, ajuste preço e texto, e compartilhe direto nas redes.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><h3>Encha os horários vagos</h3><p>Combine a campanha com o relatório de horários livres e transforme espaço ocioso em atendimento.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Estoque ===== -->
+<section id="estoque">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="eyebrow">Estoque</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Produto acabando?<br>Você sabe antes</h2>
+      <p class="lead">Cada atendimento consome a dose cadastrada do produto. O estoque baixa sozinho e avisa quando é hora de repor.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>
+          <div><h3>Dose por atendimento</h3><p>Gel, esmalte, acetona: cadastre quanto cada serviço consome e deixe a baixa por conta do app.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>
+          <div><h3>Alerta de reposição</h3><p>Quando um produto chega perto do fim, o aviso aparece no sino — antes de faltar no meio do atendimento.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone reveal d1" role="img" aria-label="Estoque do Meu Estúdio com a dose por atendimento e alerta de produto acabando">
+      <div class="screen">
+        <div class="app-top"><span>Estoque<span class="sub">Produtos do estúdio</span></span><span class="sp"></span><span class="conn"></span></div>
+        <div class="app-body">
+          <div class="card">
+            <div class="row">
+              <div class="info"><div class="name">Gel construtor 30g</div><div class="sub">Dose: 1,5g por aplicação</div>
+                <div class="progress"><i style="width:72%"></i></div>
+              </div>
+              <div class="val">21,6g</div>
+            </div>
+            <div class="row">
+              <div class="info"><div class="name">Esmalte em gel nude</div><div class="sub">Dose: 0,4ml por esmaltação</div>
+                <div class="progress"><i style="width:18%;background:linear-gradient(90deg,#f59e0b,#dc2626)"></i></div>
+              </div>
+              <span class="tag tag-red">Repor</span>
+            </div>
+            <div class="row">
+              <div class="info"><div class="name">Top coat 15ml</div><div class="sub">Dose: 0,3ml por atendimento</div>
+                <div class="progress"><i style="width:54%"></i></div>
+              </div>
+              <div class="val">8,1ml</div>
+            </div>
+            <div class="row">
+              <div class="info"><div class="name">Lixas descartáveis</div><div class="sub">Dose: 1 por atendimento</div>
+                <div class="progress"><i style="width:86%"></i></div>
+              </div>
+              <div class="val">43 un</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row">
+              <div class="info"><div class="name">Previsão de reposição</div><div class="sub">Esmalte nude acaba em ~6 atendimentos</div></div>
+              <span class="tag tag-amber">Atenção</span>
+            </div>
+          </div>
+          <div class="app-btn soft">+ Novo produto</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WhatsApp e sino ===== -->
+<section class="alt" id="whatsapp">
+  <div class="wrap split">
+    <div class="phone reveal" role="img" aria-label="Lembrete e recibo do Meu Estúdio enviados para a cliente no WhatsApp">
+      <div class="screen">
+        <div class="app-top">
+          <span class="avatar" style="width:34px;height:34px">M</span>
+          <span>Mariana S.<span class="sub">online agora</span></span><span class="sp"></span>
+        </div>
+        <div class="app-body" style="background:#ece5dd">
+          <div class="chat">
+            <div class="bubble me">Oi, Mariana! Passando para lembrar do seu horário amanhã às 09h00 — esmaltação em gel no Studio Aurora. Posso confirmar?<span class="when">18:42</span></div>
+            <div class="bubble them">Pode sim, confirmadíssimo!<span class="when">18:45</span></div>
+            <div class="bubble me">Perfeito, te espero! Segue o recibo do atendimento de hoje:
+              <div class="receipt"><b>Studio Aurora</b><br>Esmaltação em gel — R$ 90,00<br>Sinal abatido — R$ 30,00<br><b>Recebido via Pix — R$ 60,00</b></div>
+              <span class="when">09:14</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal d1">
+      <p class="eyebrow">WhatsApp e notificações</p>
+      <h2 style="font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:850;margin:.6rem 0 .8rem">Lembrete e recibo<br>sem digitar tudo</h2>
+      <p class="lead">O app monta a mensagem com nome, serviço, horário e valores. Você só confere e envia — menos falta, menos retrabalho.</p>
+      <div class="feat-list">
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+          <div><h3>Lembrete que reduz falta</h3><p>Confirmação de horário pronta para enviar, direto do agendamento.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>
+          <div><h3>Recibo no estilo bobina</h3><p>Recibo caprichado com sinal abatido e forma de pagamento, para a cliente guardar.</p></div>
+        </div>
+        <div class="feat">
+          <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>
+          <div><h3>Sino sincronizado</h3><p>Próximo atendimento, estoque acabando, retorno da cliente: viu num aparelho, sai do sino em todos.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Offline / sincronização + cor por aparelho ===== -->
+<section id="sincroniza">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Do seu jeito, em qualquer aparelho</p>
+      <h2>Sem internet? Continua.<br>Com internet? Sincroniza.</h2>
+      <p class="lead">Os dados ficam no aparelho e sobem para a nuvem quando a conexão volta — o estúdio inteiro, igual no seu celular e no da equipe.</p>
+    </div>
+    <div class="duo">
+      <div class="duo-card reveal">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+        <h3>Offline de verdade, sincronizado depois</h3>
+        <p>Agende, receba e consulte sem sinal nenhum. A bolinha no topo mostra o estado: verde sincronizado, âmbar enviando, cinza só neste aparelho. Ao reconectar, tudo se atualiza sozinho — com acesso controlado: só quem você aprovar entra no estúdio.</p>
+        <div class="mini-phones">
+          <div class="mini-phone light"><span><span class="conn" style="display:inline-block;vertical-align:-1px"></span> Sincronizado</span><span class="mp-bar" style="background:linear-gradient(90deg,var(--accent),var(--accent-deep))"></span><span class="mp-line" style="background:#2a1a40"></span><span class="mp-line" style="background:#2a1a40;width:78%"></span></div>
+          <div class="mini-phone darkp"><span><span class="conn" style="display:inline-block;vertical-align:-1px;background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.2)"></span> Enviando…</span><span class="mp-bar" style="background:linear-gradient(90deg,#f0abfc,#c026d3)"></span><span class="mp-line" style="background:#f1eafd"></span><span class="mp-line" style="background:#f1eafd;width:78%"></span></div>
+        </div>
+      </div>
+      <div class="duo-card reveal d1">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor" stroke="none"/><path d="M12 21c4 0 9-2.7 9-9"/></svg></span>
+        <h3>Cor e fundo por aparelho</h3>
+        <p>Cada aparelho escolhe sua cor, seu fundo e tema claro ou escuro — mudar no seu celular não mexe no de ninguém. O roxo do estúdio é o padrão, mas o visual é seu.</p>
+        <div class="color-dots" aria-hidden="true">
+          <i style="background:#a78bfa"></i><i style="background:#f0abfc"></i><i style="background:#fda4af"></i><i style="background:#fbbf24"></i><i style="background:#5eead4"></i><i style="background:#93c5fd"></i>
+        </div>
+        <div class="mini-phones">
+          <div class="mini-phone light"><span>Aparelho 1 · claro</span><span class="mp-bar" style="background:#a78bfa"></span><span class="mp-line" style="background:#2a1a40"></span><span class="mp-line" style="background:#2a1a40;width:78%"></span></div>
+          <div class="mini-phone darkp"><span>Aparelho 2 · escuro</span><span class="mp-bar" style="background:#f0abfc"></span><span class="mp-line" style="background:#f1eafd"></span><span class="mp-line" style="background:#f1eafd;width:78%"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Recursos ===== -->
+<section class="alt" id="recursos">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <p class="eyebrow">Recursos</p>
+      <h2>Pequeno no tamanho,<br>grande no cuidado</h2>
+      <p class="lead">Tudo que o dia a dia do estúdio pede, sem complicação e sem instalar nada pesado.</p>
+    </div>
+    <div class="res-grid">
+      <div class="res-card reveal">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <h3>Agenda inteligente</h3>
+        <p>Linha do tempo com horários livres, status coloridos, lista de espera e proteção contra duplicidade.</p>
+      </div>
+      <div class="res-card reveal d1">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/></svg></span>
+        <h3>Clientes completas</h3>
+        <p>Foto, VIP, histórico, retorno, ficha e anamnese — só o nome é obrigatório para cadastrar.</p>
+      </div>
+      <div class="res-card reveal d2">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>
+        <h3>Financeiro claro</h3>
+        <p>Saldo do dia detalhado, sinal vinculado ao agendamento, despesas e recebimentos por forma de pagamento.</p>
+      </div>
+      <div class="res-card reveal">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+        <h3>Gestão e relatórios</h3>
+        <p>Indicadores, gráficos por período e o relatório de horários livres pronto para o WhatsApp.</p>
+      </div>
+      <div class="res-card reveal d1">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l14-6v14L3 13z"/><path d="M7 13v6a2 2 0 0 0 4 0v-4.5"/></svg></span>
+        <h3>Campanhas pro Stories</h3>
+        <p>Arte de promoção gerada no app, com a identidade do seu estúdio.</p>
+      </div>
+      <div class="res-card reveal d2">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>
+        <h3>Estoque por dose</h3>
+        <p>Baixa automática a cada atendimento e alerta antes do produto acabar.</p>
+      </div>
+      <div class="res-card reveal">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+        <h3>WhatsApp sem digitar</h3>
+        <p>Lembrete de horário e recibo montados pelo app, prontos para enviar.</p>
+      </div>
+      <div class="res-card reveal d1">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>
+        <h3>Sino sincronizado</h3>
+        <p>Avisos do estúdio iguais em todos os aparelhos: viu num, sai de todos.</p>
+      </div>
+      <div class="res-card reveal d2">
+        <span class="feat-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <h3>Acesso sob seu controle</h3>
+        <p>Login com Google, aprovação de quem entra, bloqueio por PIN ou padrão e backup em arquivo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA final ===== -->
+<section class="final">
+  <div class="wrap reveal">
+    <h2>Seu estúdio sob controle,<br>do seu jeito.</h2>
+    <p class="lead">Abra o Meu Estúdio no celular, adicione à tela inicial e comece a organizar agenda, clientes e caixa hoje mesmo.</p>
+    <a class="btn btn-primary" href="https://brunolimaofc.github.io/meu-estudio/">
+      Abrir o Meu Estúdio
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>Meu Estúdio — telas com dados de demonstração.</span>
+    <span>Desenvolvido por <a href="https://brunolimaofc.github.io/meu-estudio/">Bruno Lima</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // tema claro/escuro (preferência guardada neste aparelho)
+  try{
+    var saved = localStorage.getItem("meu-estudio-site-tema");
+    if(saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+  }catch(e){}
+  var btn = document.getElementById("themeBtn");
+  if(btn) btn.addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("meu-estudio-site-tema", next); }catch(e){}
+  });
+
+  // revelação suave ao rolar
+  var els = document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, {threshold:.12});
+    els.forEach(function(el){ io.observe(el); });
+  }else{
+    els.forEach(function(el){ el.classList.add("in"); });
+  }
+})();
+</script>
+</body>
+</html>
