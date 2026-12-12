@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Meu Estúdio</title><meta name="color-scheme" content="light dark"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu Estúdio"><meta name="theme-color" content="#073f36">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Meu Estúdio</title><meta name="color-scheme" content="light dark"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meu Estúdio"><meta name="theme-color" content="#073f36">
 <style>
 :root{--bg:#f1faf8;--cd:#fff;--tx:#0f1216;--mu:#5b5f67;--bd:#ececee;--pr:#0f7b6c;--prt:#0f7b6c;--on:#fff;--d2:#0f7b6c;--so:#e7f2f0;--dk:#0b5b57;--wr:#fbf1de;--wt:#7a5200;--rd:#fce8e6;--rt:#b3261e;--bl:#e8effc;--bt:#2457b5;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 :root[data-theme="dark"]{--bg:#050505;--cd:#121212;--tx:#f1f2f4;--mu:#8e8e93;--bd:#262626;--so:#1c1c1c;--wr:#322a14;--wt:#f0b955;--rd:#3a1d1b;--rt:#f19a93;--bl:#18253d;--bt:#8db8ff;color-scheme:dark}
@@ -535,7 +535,7 @@ main>h3.v68h::after{display:none}
 </style></head><body><div id="app"></div><div id="m" onclick="if(event.target==this)updOut()"></div><div id="t"></div>
 <script>
 /* versão do app — a mesma do ?v=N do link: mudar só aqui a cada build */
-const APP_V=68;
+const APP_V=69;
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const T=new Date();let TD=ds(T);const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const money=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -847,14 +847,15 @@ function cloudSec(id,sec){
 }
 function fbLoad(){
   if(window.firebase&&firebase.apps&&firebase.apps.length)return Promise.resolve();
+  if(navigator.onLine===false)return Promise.resolve(); /* v69: offline não tenta baixar o SDK; o evento online/intervalo de 20 s chama tryReconnect */
   if(fbLoad.p)return fbLoad.p;
   const U=['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
   fbLoad.p=(async()=>{
-    for(const u of U){await new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('sdk'));document.head.appendChild(s)})}
+    for(const u of U){await new Promise((res,rej)=>{const s=document.createElement('script');const tm=setTimeout(()=>{s.remove();rej(new Error('sdk-timeout'))},8000);s.src=u;s.onload=()=>{clearTimeout(tm);res()};s.onerror=()=>{clearTimeout(tm);rej(new Error('sdk'))};document.head.appendChild(s)})} /* v69: timeout — rede pendurada não trava a reconexão */
     if(!firebase.apps.length)firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
     DB=firebase.firestore();
     firebase.auth().onAuthStateChanged(u=>{if(u)cloudAuth(u);else if(CLOUD.user){CLOUD.user=null;CLOUD.role=null;CLOUD.on=false;syncDot()}});
-    try{const rr=await firebase.auth().getRedirectResult();if(rr&&rr.user)await cloudAuth(rr.user)}catch(e){}
+    try{const rr=await Promise.race([firebase.auth().getRedirectResult(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]);if(rr&&rr.user)await cloudAuth(rr.user)}catch(e){} /* v69: sem espera infinita no boot */
   })().catch(()=>{fbLoad.p=null});
   return fbLoad.p;
 }
@@ -896,10 +897,11 @@ function scanDirty(){
   for(const id in secs){const sec=secs[id];if(!sec){delete DIRTY[id];continue}if(canon(cloudSec(id,sec))!==LASTSYNC[id])DIRTY[id]=1;else delete DIRTY[id]}
   return DIRTY;
 }
-function syncPushSoon(){if(!CLOUD.on)return;if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return;}LAST_EDIT=Date.now();CLOUD.pend=true;syncDot();clearTimeout(SYNC_T);SYNC_T=setTimeout(syncPush,1500)}
+function syncPushSoon(){if(!CLOUD.on)return;if(navigator.onLine===false){scanDirty();CLOUD.pend=true;syncDot();return} /* v69: offline salva local e marca pendente */if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return;}LAST_EDIT=Date.now();CLOUD.pend=true;syncDot();clearTimeout(SYNC_T);SYNC_T=setTimeout(syncPush,1500)}
 /* v30 item 3b — execuções em fila (promise-chain): setInterval 20 s,
    visibilitychange, online e o debounce de 1,5 s não se intercalam mais. */
 async function syncPush(){
+  if(navigator.onLine===false){scanDirty();CLOUD.pend=Object.keys(DIRTY).length>0;syncDot();return} /* v69 */
   if(SYNC_QUIET||!fbOK()||!CLOUD.on)return;
   if(CLOUD.role=='waiting'){CLOUD.err='Aguardando liberação';syncDot();return}
   if(CLOUD.role!='owner'&&CLOUD.role!='member')return;
@@ -927,7 +929,7 @@ async function syncPushRun(){
       PUSHING[id]=1;
       let res;
       try{
-        res=await DB.runTransaction(async tx=>{
+        res=await Promise.race([DB.runTransaction(async tx=>{
           const rsnap=await tx.get(ref);
           let payload=csec;
           if(rsnap.exists){const rd=rsnap.data();if(rd&&canon(stripLocal(id,stripTs(rd)))!==LASTSYNC[id])payload=mergeSec(id,csec,stripLocal(id,stripTs(rd)),lastSec(id))}
@@ -935,7 +937,7 @@ async function syncPushRun(){
           const ts=Date.now();
           tx.set(ref,Object.assign({atualizadoEm:ts},payload));
           return{payload:payload,pj:canon(payload),ts:ts};
-        });
+        }),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),25000))]); /* v69: conexão que cai no meio não trava a fila de sync para sempre; a escrita é idempotente (mesmo doc) e a próxima sync mescla sem duplicar */
       }catch(e){
         delete PUSHING[id];CLOUD.err='Falha ao sincronizar';setErrSec(id,e);syncDot();
         if(e&&e.code=='resource-exhausted')toast('Dados muito grandes para sincronizar neste aparelho');
@@ -1213,8 +1215,9 @@ function cloudOff(){
 function syncDot(){
   const e=document.querySelector('.sdot');if(!e)return;
   const pend=CLOUD.pend||Object.keys(DIRTY).length>0;
-  e.className='sdot '+(!CLOUD.on?'':CLOUD.role=='waiting'?'wait':CLOUD.err?'err':pend?'pend':'on');
-  e.title=!CLOUD.on?'Não sincronizado — dados só neste aparelho':CLOUD.role=='waiting'?'Aguardando liberação — nada está sincronizando':CLOUD.err?CLOUD.err:pend?'Sincronizando…':'Sincronizado';
+  const off=navigator.onLine===false; /* v69: sem internet a bolinha fica âmbar (pendente), nunca verde */
+  e.className='sdot '+(off?'pend':!CLOUD.on?'':CLOUD.role=='waiting'?'wait':CLOUD.err?'err':pend?'pend':'on');
+  e.title=off?'Sem internet — alterações salvas neste aparelho e sincronizam quando a internet voltar':!CLOUD.on?'Não sincronizado — dados só neste aparelho':CLOUD.role=='waiting'?'Aguardando liberação — nada está sincronizando':CLOUD.err?CLOUD.err:pend?'Sincronizando…':'Sincronizado';
 }
 /* guarda qual seção falhou e por quê, para mostrar ao tocar na bolinha */
 function setErrSec(id,e){CLOUD.errSec=id||'';const c=e&&e.code?String(e.code):'';const m=e&&e.message?String(e.message):(e?String(e):'');CLOUD.errMsg=(c?c:'')+(c&&m?' — ':'')+(m?m.slice(0,140):'')}
@@ -1261,7 +1264,8 @@ function acessoRem(uid){
 }
 setInterval(()=>{if(CLOUD.on&&(CLOUD.role=='owner'||CLOUD.role=='member')){scanDirty();if(Object.keys(DIRTY).length)syncPush()}else if(!CLOUD.on)tryReconnect()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(CLOUD.on)syncPush();else tryReconnect()});
-window.addEventListener('online',()=>{if(CLOUD.on)syncPush();else tryReconnect()});
+window.addEventListener('online',()=>{syncDot();toast('Internet voltou — sincronizando…');if(CLOUD.on)syncPush();else tryReconnect()});
+window.addEventListener('offline',()=>{scanDirty();syncDot();toast('Sem internet — a agenda continua funcionando neste aparelho')}); /* v69 */
 /* ===== fim da sincronização na nuvem ===== */
 
 const cn=id=>(S.cl.find(c=>c.id==id)||{n:'Cliente'}).n;
@@ -1380,6 +1384,7 @@ function lookInit(){let v=null;try{v=JSON.parse(localStorage.getItem(LOOK_KEY)||
   else lookSave(); /* migração v66→v67: o visual atual deste aparelho vira o local dele */}
 /* Novidades por versão (aviso de atualização, 1 vez por versão, por aparelho) */
 const NOVIDADES={
+69:['Funciona sem internet de verdade: sem conexão o app agora abre direto do aparelho (antes podia ficar travado na tela em branco esperando a rede) e a Agenda continua funcionando com os dados salvos aqui — ver, criar, editar, remarcar e concluir agendamentos normalmente. Tudo que você fizer sem internet fica salvo no aparelho e sincroniza sozinho quando a internet voltar, sem perder e sem duplicar nada. A bolinha amarela e o aviso no topo mostram que você está sem internet. Importante: abra o app uma vez com internet nesta versão para o aparelho guardar a cópia nova; depois disso ele abre e funciona offline.'],
 68:['Início mais direto: os números do dia viraram uma faixa única e baixa, entrou o cartão "Próximo atendimento" com hora, cliente, serviço, valor, sinal pago e quanto falta (com botões de WhatsApp e "Ver na agenda"), "Precisam de atenção" subiu e "Serviços mais agendados hoje" ficou compacto com barrinhas. Saldo, a receber, despesas e todos os contadores continuam iguais.','Agenda mais limpa: horários livres seguidos agora aparecem numa faixa só ("Livre 12:00–13:30 · toque para agendar"), o nome do serviço aparece inteiro sem cortar, cada cartão mostra o sinal e quanto falta com a barrinha colorida do status, e o resumo do dia ficou em uma linha com quantidade, horário, concluídos, confirmados e total.','Financeiro agrupado por dia: as movimentações agora ficam agrupadas em "Hoje", "Ontem" e por data, com o total de cada dia, linha curta com tipo e cliente em destaque, detalhe do atendimento embaixo, selo da forma de pagamento e valor com sinal (verde para entrada, vermelho para despesa). "Recebido por forma de pagamento" ganhou barrinha com porcentagem.'],
 67:['Cor e fundo só deste aparelho: a cor do app, o tema claro/escuro, o menu em vidro (Glass) e o fundo/papel de parede agora valem só para o aparelho onde você ajustou — mudar aqui não muda no outro aparelho, e cada um escolhe o visual que quiser no seu. Agenda, clientes, financeiro e o resto continuam sincronizando igual. Ao atualizar, o visual que este aparelho já mostra continua o mesmo.'],
 66:['Fundo personalizado limpo: ao escolher um papel de parede em Configurações › Aparência, os objetos decorativos do fundo padrão (unhas, vidrinhos e brilhos) agora somem e o fundo que você escolheu aparece limpo, sem nada fixo por cima. Sem papel de parede, o visual padrão continua o mesmo.'],
@@ -1535,7 +1540,7 @@ let _bootY=null;if(!_posDone){_posDone=true;try{const p=JSON.parse(localStorage.
 const sc={in:INI,cl:CLI,ag:AGE,ge:GES,cf:CFG,fi:FIN,es:ES,eq:EQ,rl:RL,cp:CP}[S.tab]();
 const IC=p=>`<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,nv=[['in',IC('<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),'Início'],['cl',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.3 2.3 3.5 5.2"/>'),'Clientes'],['ag',IC('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),'Agenda'],['ge',IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),'Gestão']];
 A.dataset.np=S.nav.pos;if(S.glass)A.dataset.glass='1';else delete A.dataset.glass;A.innerHTML='<main>'+sc+'<div class="appver">Meu Estúdio · Versão '+APP_V+'</div></main>'+(S.tab=='cl'?'<button class="btn fab" aria-label="Novo cliente" onclick="ncl()">+</button>':S.tab=='ag'?'<button class="btn fab" aria-label="Novo agendamento" onclick="fabTap()" onpointerdown="fabDown(event)" onpointerup="fabUp()" onpointerleave="fabUp()" onpointercancel="fabUp()" oncontextmenu="return false">+</button>':'')+('<nav>'+NVL(nv).map(n=>`<a class="${(S.tab==n[0]||(/^(cf|fi|es|eq|rl|cp)$/.test(S.tab)&&n[0]=='ge'))?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${S.nav.lb?n[2]:''}</a>`).join('')+'</nav>');const mm=$('main');if(mm){if(RT==S.tab)mm.scrollTop=SCROLL[S.tab]||0;else if(_bootY!=null)mm.scrollTop=_bootY}RT=S.tab;posWatch(mm);PL();syncDot();_rf(_fc)}
-const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}`;
+const HD=t=>`<div class="top"><div><div class="mu">${E(S.name||'Meu Estúdio')}</div><h1 class="pt">${t}</h1></div><div class="row" style="gap:8px"><span class="sdot" onclick="syncInfo()" title="Sincronização"></span><div class="bell" onclick="nc()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>${UN()}</i></div><div class="logo">${LG()}</div></div></div>${CLOUD.role=='waiting'?`<div class="waitbar" onclick="syncInfo()">⏳ Aguardando liberação — os dados estão só neste aparelho. Toque para ver detalhes.</div>`:''}${navigator.onLine===false?`<div class="waitbar" onclick="syncInfo()">📴 Sem internet — agenda funcionando com os dados deste aparelho. O que você fizer aqui sincroniza quando a internet voltar.</div>`:''}`;
 const today=()=>S.ap.filter(a=>a.d==TD).sort((a,b)=>a.t<b.t?-1:1);
 function ONB(){if(S.ob==-1)return LOGIN();const s=S.ob,D=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i==s?'on':''}"></i>`).join('')}</div>`,L=`<div class="row" style="justify-content:center;margin-top:16px;gap:12px"><div class="logo">🪷</div><div><b style="font-size:24px">Meu Estúdio</b><div class="mu">Perfil Studio e Serviços</div></div></div>`,B=s?`<a class="lk" onclick="S.ob--;R()">← Voltar</a>`:'';
 if(s==0)return`<div class="ob">${D}${L}<h1>Bem-vindo ao seu app de agendamentos</h1><p class="c">Organize clientes, agenda, atendimentos e finanças em um só lugar.</p><div class="g2" style="margin-top:20px"><div class="cd">👥<br><b>Clientes</b><div class="mu">Cadastre e fidelize</div></div><div class="cd">📅<br><b>Agenda</b><div class="mu">Dia organizado</div></div><div class="cd">💬<br><b>WhatsApp</b><div class="mu">Confirme e envie lembretes</div></div><div class="cd">📊<br><b>Financeiro</b><div class="mu">Ganhos e despesas</div></div></div><button class="btn" onclick="S.ob=1;R()">Continuar</button><p class="c lk" onclick="S.ob=5;R()">Pular apresentação</p><p class="c lk" onclick="S.ob=-1;R()">Já tenho conta</p></div>`;
@@ -2127,8 +2132,9 @@ const UPD_INT=120000,UPD_KEY='zv3upd';
 let UPD_BUSY=false,UPD_DISMISSED=0,UPD_RETRY=false;
 try{UPD_DISMISSED=+localStorage.getItem(UPD_KEY)||0}catch(e){}
 function updBlocked(){try{return S.ob<5||LK}catch(e){return true}}
-async function updFetchVer(){try{const r=await fetch('./sw.js?check='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/APP_V\s*=\s*(\d+)/);if(m)return +m[1]}}catch(e){}try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/const APP_V=(\d+)/);if(m)return +m[1]}}catch(e){}return 0}
-async function updFetchNov(v){try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(r.ok)return extNov(await r.text(),v)}catch(e){}return null}
+function fetchT(u,ms){const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms||6000);return fetch(u,{cache:'no-store',signal:c.signal}).finally(()=>clearTimeout(tm))} /* v69: nenhuma espera infinita por rede */
+async function updFetchVer(){if(navigator.onLine===false)return 0;try{const r=await fetchT('./sw.js?check='+Date.now());if(r.ok){const m=(await r.text()).match(/APP_V\s*=\s*(\d+)/);if(m)return +m[1]}}catch(e){}try{const r=await fetchT('./index.html?check='+Date.now());if(r.ok){const m=(await r.text()).match(/const APP_V=(\d+)/);if(m)return +m[1]}}catch(e){}return 0}
+async function updFetchNov(v){if(navigator.onLine===false)return null;try{const r=await fetchT('./index.html?check='+Date.now());if(r.ok)return extNov(await r.text(),v)}catch(e){}return null}
 /* v64: novidades de TODAS as versões entre a rodando e a nova (quem pulou
    versões vê o resumo completo), da mais nova para a mais antiga, com o
    número da versão na frente quando há mais de uma. */
@@ -2142,7 +2148,7 @@ function updNow(v){updGo(v)}
 async function updOk(){const v=await updFetchVer();if(v>0){updGo(v);return}window.__updV=null;location.reload()}
 function updShow(v,items){if(UPD_SHOWN)return;const m=$('#m');if(m&&m.className=='on'){if(!UPD_RETRY){UPD_RETRY=true;setTimeout(()=>{UPD_RETRY=false;updShow(v,items)},15000)}return}UPD_SHOWN=true;om(`<h3 style="margin-top:0">Nova versão disponível (v${v})</h3><p class="mu">${items&&items.length?'Uma versão nova do app já está pronta. Veja o que tem de novo e toque em Atualizar para reiniciar já na versão nova.':'Uma versão nova do app já está pronta. Toque em Atualizar para reiniciar já na versão nova.'}</p>${items&&items.length?'<div style="margin:6px 0 2px">'+items.map(t=>'<div style="padding:7px 0;border-bottom:1px solid var(--bd)">✨ '+E(t)+'</div>').join('')+'</div>':''}<button class="btn" style="margin-top:16px;position:sticky;bottom:0" onclick="updNow(${v})">Atualizar</button>`);window.__updV=v}
 function updLater(v){try{localStorage.setItem(UPD_KEY,String(v))}catch(e){}UPD_DISMISSED=v;UPD_SHOWN=false;cm()}
-async function chkVer(force){if(UPD_BUSY)return;if(UPD_SHOWN){const _m=$('#m');if(!_m||_m.className!='on')UPD_SHOWN=false;else return}if(updBlocked())return;const now=Date.now();if(!force&&now-UPD_LAST<15000)return;UPD_LAST=now;UPD_BUSY=true;try{const v=await updFetchVer();if(v>APP_V&&v>UPD_DISMISSED){try{if(UPD_REG)UPD_REG.update()}catch(e){}updShow(v,await updFetchNov(v))}}catch(e){/* sem rede: falha em silêncio */}finally{UPD_BUSY=false}}
+async function chkVer(force){if(navigator.onLine===false)return;if(UPD_BUSY)return; /* v69: offline o aviso de atualização nem tenta */if(UPD_SHOWN){const _m=$('#m');if(!_m||_m.className!='on')UPD_SHOWN=false;else return}if(updBlocked())return;const now=Date.now();if(!force&&now-UPD_LAST<15000)return;UPD_LAST=now;UPD_BUSY=true;try{const v=await updFetchVer();if(v>APP_V&&v>UPD_DISMISSED){try{if(UPD_REG)UPD_REG.update()}catch(e){}updShow(v,await updFetchNov(v))}}catch(e){/* sem rede: falha em silêncio */}finally{UPD_BUSY=false}}
 /* v58/v64: caminho do service worker usa o MESMO modal único (um botão
    "Atualizar", com as novidades). Se a rede falhar, mostra o modal sem a
    lista, ainda com um botão só (updOk). Versão já dispensada (snooze) ou

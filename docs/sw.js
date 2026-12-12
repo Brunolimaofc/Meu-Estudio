@@ -1,28 +1,53 @@
 /* Meu Estúdio — service worker.
-   Cache do shell versionado: a app abre mesmo sem rede e as atualizações
-   chegam por nova versão do cache (o index.html continua network-first,
-   então ?v=N sempre busca a versão nova quando há rede). */
-const APP_V = 68;
-const CACHE = 'meu-estudio-v' + APP_V; /* v57 R34 — nome do cache gerado a partir da versão */
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+   v69 (correção offline): o app ABRE sem internet. Antes a navegação era
+   network-first SEM timeout: com Wi-Fi conectado mas sem internet (ou sinal
+   fraco) o fetch ficava pendurado e o app "nem abria" — tela em branco
+   esperando a rede, mesmo com o shell em cache. Agora a navegação espera a
+   rede no máximo 2,5 s (6 s num ?v=N novo, para a atualização chegar) e cai
+   para o shell em cache; a instalação do cache não é mais atômica (um ícone
+   que falhe não derruba o cache inteiro); respostas de erro nunca entram no
+   cache; as fontes do Google são guardadas em cache próprio para abrir igual
+   offline. A página de apresentação continua com fallback próprio. */
+const APP_V = 69;
+const CACHE = 'meu-estudio-v' + APP_V;
+const FONT_CACHE = 'meu-estudio-fontes-v1'; /* sobrevive às trocas de versão */
+const CORE = ['./', './index.html', './apresentacao.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
+
+function fetchT(req, ms) {
+  const c = new AbortController();
+  const tm = setTimeout(() => c.abort(), ms);
+  return fetch(req, { signal: c.signal }).finally(() => clearTimeout(tm));
+}
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    // Cada arquivo por si (cache:'reload' fura o cache HTTP de 10 min do
+    // GitHub Pages): se um falhar, os outros — principalmente o index.html —
+    // continuam guardados. Antes o addAll era atômico: um único 404/erro
+    // cancelava a instalação inteira e o app ficava sem cache offline.
+    await Promise.allSettled(CORE.map(async u => {
+      const r = await fetch(u, { cache: 'reload' });
+      if (r && r.ok) await c.put(u, r);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      // v57 R34 — remove entradas index.html?v= antigas dentro do cache atual:
-      // a navegação é network-first e o fallback offline usa ./index.html sem
-      // query, então apagar as entradas ?v= é seguro.
-      .then(() => caches.open(CACHE))
-      .then(c => c.keys().then(reqs => Promise.all(
-        reqs.filter(r => r.url.includes('index.html?v=')).map(r => c.delete(r))
-      )))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    const shell = await c.match('./index.html');
+    if (shell) {
+      // Só apaga os caches antigos se o shell novo está guardado; sem ele,
+      // o cache antigo continua sendo o fallback offline (nunca ficar sem).
+      const ks = await caches.keys();
+      await Promise.all(ks.filter(k => k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k)));
+      const reqs = await c.keys();
+      await Promise.all(reqs.filter(r => r.url.includes('index.html?v=')).map(r => c.delete(r)));
+    }
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('message', e => {
@@ -30,40 +55,73 @@ self.addEventListener('message', e => {
 });
 
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
-  if (e.request.mode === 'navigate') {
-    // Navegação: rede primeiro (respeita ?v=...); sem rede, usa o shell em cache.
-    // A página de apresentação (apresentacao.html) não é o app: online ela é
-    // buscada na rede como qualquer navegação e, offline, usa a cópia dela
-    // mesma em cache (se já visitada) em vez do shell do app.
-    e.respondWith(
-      fetch(e.request)
-        .then(r => {
-          const c = r.clone();
-          caches.open(CACHE).then(cc => cc.put(e.request, c)).catch(() => {});
-          return r;
-        })
-        .catch(() => u.pathname.endsWith('/apresentacao.html')
-          ? caches.match('./apresentacao.html').then(r => r || caches.match('./index.html'))
-          : caches.match('./index.html'))
-    );
+
+  // Fontes do Google: cache primeiro (abrem igual offline), rede atualiza.
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+    e.respondWith((async () => {
+      const c = await caches.open(FONT_CACHE);
+      const hit = await c.match(e.request);
+      const net = fetch(e.request).then(r => {
+        if (r && (r.ok || r.type === 'opaque')) c.put(e.request, r.clone()).catch(() => {});
+        return r;
+      }).catch(() => null);
+      return hit || (await net) || new Response('', { status: 504 });
+    })());
     return;
   }
-  // Demais GETs do mesmo domínio: cache primeiro, rede atualiza em segundo plano.
-  e.respondWith(
-    caches.match(e.request).then(hit => {
-      const net = fetch(e.request)
-        .then(r => {
-          // Verificação de versão (?check=...): não polui o cache.
-          if (r && r.ok && !e.request.url.includes('?check=')) {
-            const c = r.clone();
-            caches.open(CACHE).then(cc => cc.put(e.request, c)).catch(() => {});
-          }
+
+  if (u.origin !== self.location.origin) return;
+
+  // Verificação de versão (?check=...): só rede, nunca cache.
+  if (u.searchParams.has('check')) {
+    e.respondWith(fetch(e.request).catch(() => new Response('', { status: 504 })));
+    return;
+  }
+
+  if (e.request.mode === 'navigate') {
+    e.respondWith((async () => {
+      const isPres = u.pathname.endsWith('/apresentacao.html');
+      const vParam = parseInt(u.searchParams.get('v') || '0', 10);
+      // ?v=N mais novo que este SW = atualização chegando: espera mais a rede.
+      // Navegação comum: 2,5 s e abre do cache (rede pendurada não trava).
+      const ms = vParam > APP_V ? 6000 : 2500;
+      try {
+        const r = await fetchT(e.request, ms);
+        if (r && r.ok) {
+          const c = await caches.open(CACHE);
+          c.put(e.request, r.clone()).catch(() => {});
+          if (!isPres) c.put('./index.html', r.clone()).catch(() => {});
           return r;
-        })
-        .catch(() => null);
-      return hit || net;
-    })
-  );
+        }
+        throw new Error('http ' + (r && r.status));
+      } catch (err) {
+        if (isPres) {
+          const pres = await caches.match('./apresentacao.html');
+          if (pres) return pres;
+        }
+        const shell = await caches.match('./index.html') || await caches.match('./');
+        if (shell) return shell;
+        // Sem cache nenhum (nunca abriu online neste aparelho): avisa em vez
+        // de mostrar o erro do navegador.
+        return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meu Estúdio</title><body style="font-family:system-ui,sans-serif;padding:32px 24px;text-align:center;color:#333"><h2>Meu Estúdio</h2><p>Você está sem internet e o app ainda não foi guardado neste aparelho.</p><p>Conecte-se à internet e abra o app uma vez — depois disso ele abre e funciona também sem internet.</p></body></html>',
+          { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
+
+  // Demais GETs do mesmo domínio: cache primeiro, rede atualiza em segundo plano.
+  e.respondWith((async () => {
+    const hit = await caches.match(e.request);
+    const net = fetch(e.request).then(r => {
+      if (r && r.ok) {
+        const c = caches.open(CACHE).then(cc => cc.put(e.request, r.clone())).catch(() => {});
+        e.waitUntil(c);
+      }
+      return r;
+    }).catch(() => null);
+    return hit || (await net) || new Response('', { status: 504 });
+  })());
 });
